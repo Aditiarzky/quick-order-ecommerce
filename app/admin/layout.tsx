@@ -45,6 +45,12 @@ async function AdminContent({ children }: { children: ReactNode }) {
               >
                 Transaksi
               </Link>
+              <Link
+                href="/admin/products"
+                className="text-[#59666c] transition-colors hover:text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
+              >
+                Produk
+              </Link>
             </nav>
             <span className="hidden text-sm font-medium text-[#59666c] sm:inline">Admin</span>
             <AdminLogoutButton />

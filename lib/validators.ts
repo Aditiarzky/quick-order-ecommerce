@@ -14,9 +14,13 @@ export const checkoutSchema = z.object({
 export const productSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter"),
   description: z.string().trim().max(500).optional(),
-  price: z.coerce.number().min(0, "Harga tidak boleh negatif"),
+  price: z.coerce
+    .number()
+    .finite("Harga harus berupa angka yang valid")
+    .min(0, "Harga tidak boleh negatif"),
   stock: z.coerce
     .number()
+    .finite("Stok harus berupa angka yang valid")
     .int("Stok harus bilangan bulat")
     .min(0, "Stok tidak boleh negatif"),
   category: z.string().trim().optional(),

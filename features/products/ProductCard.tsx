@@ -6,6 +6,7 @@ import { PackageOpen, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/features/cart/CartContext";
+import { cldUrl } from "@/lib/cloudinary";
 import { formatCurrency } from "@/lib/format";
 import type { Product } from "@/types/domain";
 
@@ -76,7 +77,7 @@ export function ProductCard({
       <div className="relative aspect-[4/3] overflow-hidden bg-white">
         <ProductImage
           key={product.image_url ?? "missing"}
-          src={product.image_url}
+          src={cldUrl(product.image_url, { w: 640, h: 480 })}
           alt={product.name}
           sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 23vw"
           preload={preload}

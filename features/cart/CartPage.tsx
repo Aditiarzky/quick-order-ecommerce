@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useCart } from "@/features/cart/CartContext";
 import { StorefrontHeader } from "@/features/cart/StorefrontHeader";
 import { ProductImage } from "@/features/products/ProductCard";
+import { cldUrl } from "@/lib/cloudinary";
 import { formatCurrency } from "@/lib/format";
 import type { CartItem } from "@/types/domain";
 
@@ -24,7 +25,7 @@ function CartLineItem({
       <div className="relative aspect-square bg-white">
         <ProductImage
           key={item.imageUrl ?? "missing"}
-          src={item.imageUrl}
+          src={cldUrl(item.imageUrl, { w: 256, h: 256 })}
           alt={item.name}
           sizes="(max-width: 640px) 88px, 112px"
         />
