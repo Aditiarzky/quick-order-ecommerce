@@ -78,6 +78,29 @@ export const guestOrderSummariesSchema = z
   .array(guestOrderSummarySchema)
   .max(maxSavedOrderCodes);
 
+export const adminOrderSchema = z.object({
+  id: z.string().uuid(),
+  order_code: orderCodeSchema,
+  customer_name: z.string().min(1),
+  customer_phone: z.string().min(1),
+  payment_method: z.enum(["cod", "transfer"]),
+  payment_status: z.enum(["unpaid", "paid"]),
+  status: z.enum(["pending", "processing", "completed", "cancelled"]),
+  total_amount: z.number().finite().nonnegative(),
+  created_at: z.string().refine((value) => !Number.isNaN(Date.parse(value))),
+  order_items: z.array(
+    z.object({
+      id: z.string().uuid(),
+      product_name: z.string().min(1),
+      unit_price: z.number().finite().nonnegative(),
+      quantity: z.number().int().positive(),
+      subtotal: z.number().finite().nonnegative(),
+    }),
+  ),
+});
+
+export const adminOrdersSchema = z.array(adminOrderSchema);
+
 export const productRecordSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
@@ -143,3 +166,4 @@ export type CheckoutValues = z.infer<typeof checkoutSchema>;
 export type AdminLoginValues = z.infer<typeof adminLoginSchema>;
 export type ProductValues = z.infer<typeof productSchema>;
 export type TrackCodeValues = z.infer<typeof trackCodeSchema>;
+export type AdminOrder = z.infer<typeof adminOrderSchema>;

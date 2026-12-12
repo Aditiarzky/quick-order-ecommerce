@@ -185,6 +185,92 @@ rollback;
 
 Jika script gagal, jangan lanjutkan ke aplikasi sampai penyebabnya dipahami. Pastikan hasil akhirnya tidak menyisakan order uji.
 
+## 7. Jadikan pembatalan order final
+
+QO-09 menetapkan bahwa order berstatus `cancelled` tidak dapat dibuka kembali. Jalankan SQL berikut **setelah migrasi awal berhasil**, satu kali, melalui **SQL Editor**. Jangan jalankan ulang migrasi awal hanya untuk menerapkan perubahan ini.
+
+```sql
+create or replace function public.prevent_cancelled_order_reopen()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if old.status = 'cancelled' and new.status <> 'cancelled' then
+    raise exception using
+      errcode = '23514',
+      message = 'Cancelled orders cannot be reopened';
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.prevent_cancelled_order_reopen() from public;
+
+drop trigger if exists trg_prevent_cancelled_order_reopen on public.orders;
+
+create trigger trg_prevent_cancelled_order_reopen
+before update of status on public.orders
+for each row
+execute function public.prevent_cancelled_order_reopen();
+```
+
+Pastikan trigger terpasang:
+
+```sql
+select trigger_name
+from information_schema.triggers
+where event_object_schema = 'public'
+  and event_object_table = 'orders'
+  and trigger_name = 'trg_prevent_cancelled_order_reopen';
+```
+
+Query harus menghasilkan satu baris. Untuk memverifikasi perilaku tanpa menyimpan perubahan, jalankan pada project development/staging yang memiliki setidaknya satu order `pending`:
+
+```sql
+begin;
+
+do $test$
+declare
+  v_order_id uuid;
+begin
+  select id
+  into v_order_id
+  from public.orders
+  where status = 'pending'
+  order by created_at desc
+  limit 1
+  for update;
+
+  if not found then
+    raise exception 'Diperlukan satu order pending untuk pengujian';
+  end if;
+
+  update public.orders
+  set status = 'cancelled'
+  where id = v_order_id;
+
+  begin
+    update public.orders
+    set status = 'pending'
+    where id = v_order_id;
+
+    raise exception using
+      errcode = 'P0001',
+      message = 'Trigger tidak menolak pembukaan kembali order';
+  exception
+    when check_violation then
+      null;
+  end;
+end;
+$test$;
+
+rollback;
+```
+
+Transaksi dibatalkan dengan `ROLLBACK`; status order dan stok harus kembali seperti semula.
+
 ## Catatan penting: eksekusi manual dan riwayat migrasi
 
 Menjalankan SQL lewat Dashboard **tidak otomatis mencatat** file ini sebagai migrasi yang sudah diterapkan. Karena itu:

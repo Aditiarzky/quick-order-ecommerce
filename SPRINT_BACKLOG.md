@@ -16,8 +16,10 @@ Estimasi adalah jam kerja engineering untuk seorang kontributor, bukan durasi ka
 - [x] **QO-03 — Katalog produk dan keranjang guest:** selesai. Verifikasi browser membuktikan 8 produk aktif, filter kategori dan pencarian, dua produk di keranjang dengan subtotal konsisten, batas kuantitas sesuai stok, persistensi setelah refresh, pengosongan persisten, halaman `/checkout` placeholder, dan tidak ada horizontal overflow pada viewport mobile. Typecheck dan lint lulus.
 - [x] **QO-04 — Checkout dan pembuatan pesanan atomik:** selesai. Form checkout dan detail minimal `/order/[code]` terimplementasi; typecheck dan lint lulus. Uji RPC live membuat order dua produk dengan total server Rp324.000, menyimpan kode, mengosongkan keranjang, dan mengurangi stok masing-masing satu (34→33 dan 29→28). Order uji `QO-YZCX2A` masih berstatus pending karena sesi admin/CLI tidak tersedia untuk membatalkannya; pengguna menyetujui agar dibiarkan pending.
 - [x] **QO-05 — Pesanan Saya dan pelacakan kode:** selesai. Daftar tersimpan memuat status terbaru dari RPC, mendukung penghapusan kode dan pelacakan manual (kode valid disimpan sebelum lookup), detail polling 15 detik, dan instruksi transfer dari env. Typecheck/lint lulus; uji browser mengonfirmasi order live muncul setelah refresh, penghapusan dan penyimpanan ulang, validasi format, serta perubahan status mock terdeteksi dalam 16,3 detik.
-- [ ] **QO-06 — Login dan proteksi admin:** implementasi selesai; typecheck/lint lulus, redirect guest `/admin` → `/login` dan akses dari sesi admin terverifikasi. Uji login form, penolakan non-admin, dan logout end-to-end masih menunggu sesi uji yang sesuai.
-- [x] **QO-07 — Ringkasan dan grafik dashboard:** selesai. Memakai tiga RPC admin yang sudah ada untuk lima metrik, tren pendapatan harian, lima produk terlaris, komposisi status, dan filter hari ini/7/30 hari. Typecheck, lint, dan UI detector lulus; browser admin memuat data, state kosong pendapatan terbayar tampil sesuai data, filter bekerja, dan simulasi RPC 503 menampilkan error lalu pulih lewat tombol coba lagi. QO-08–QO-14 belum dikerjakan; estimasi sisa implementasi **19,5 jam-orang** (di luar uji QO-06 yang masih tertunda).
+- [x] **QO-06 — Login dan proteksi admin:** selesai. Implementasi dan typecheck/lint lulus, redirect guest `/admin` → `/login` dan akses dari sesi admin terverifikasi. Pengguna mengonfirmasi uji login form, penolakan non-admin, dan logout end-to-end berhasil.
+- [x] **QO-07 — Ringkasan dan grafik dashboard:** selesai. Memakai tiga RPC admin yang sudah ada untuk lima metrik, tren pendapatan harian, lima produk terlaris, komposisi status, dan filter hari ini/7/30 hari. Typecheck, lint, dan UI detector lulus; browser admin memuat data, state kosong pendapatan terbayar tampil sesuai data, filter bekerja, dan simulasi RPC 503 menampilkan error lalu pulih lewat tombol coba lagi.
+- [ ] **QO-08 — Tabel transaksi dan pembaruan Realtime:** implementasi selesai di route `/admin/orders`; `/admin` difokuskan pada ringkasan dan grafik. Detail koneksi tidak ditampilkan ke pengguna; error dicatat untuk debugging dan toast order baru tetap tampil. Typecheck, lint, UI detector, dan uji browser untuk pemuatan data, pencarian kode/nama, serta filter status/tanggal lulus. Uji INSERT live dengan target <3 detik belum dilakukan karena memerlukan pembuatan order yang mengubah stok; menunggu uji manual pengguna.
+- [ ] **QO-09 — Detail dan aksi status pesanan admin:** implementasi tersedia sebagai sheet kanan pada `/admin/orders`, dengan detail pelanggan/item dan select status pesanan/pembayaran. Typecheck, lint, UI detector, serta uji browser untuk membuka/menutup sheet dan memilih status lulus. Guard database untuk status cancelled final ditambahkan pada [panduan SQL manual](docs/supabase-manual.md), tetapi perlu dijalankan pengguna. Uji simpan status dan dampak restock belum dilakukan agar tidak mengubah order/stok live tanpa izin. QO-10–QO-14 belum dikerjakan; estimasi sisa implementasi **14,5 jam-orang** (di luar acceptance QO-08/QO-09).
 
 ## Backlog sprint
 
@@ -146,23 +148,26 @@ Estimasi adalah jam kerja engineering untuk seorang kontributor, bukan durasi ka
 **Task teknis**
 - Buat query daftar order beserta item, filter tanggal/status/kode/nama dan pagination.
 - Buat tabel responsif dengan detail customer, item, nilai dan status pembayaran/pesanan.
-- Subscribe perubahan tabel `orders`, invalidasi query admin, dan tampilkan status koneksi.
-- Beri toast untuk INSERT serta indikator visual baris baru; bersihkan subscription saat unmount.
+- Subscribe perubahan tabel `orders`, invalidasi query admin, dan catat error koneksi tanpa menampilkan detail teknis Realtime ke pengguna.
+- Beri toast untuk INSERT tanpa highlight baris atau keterangan durasi highlight; bersihkan subscription saat unmount.
 - Uji event dari sesi/tab terpisah dan ukur waktu pembaruan.
 
 **Kriteria selesai**
 - Tabel berubah tanpa refresh saat order baru muncul, dengan target kurang dari 3 detik.
-- Kegagalan koneksi ditampilkan; event tidak membuat subscription ganda.
+- Error koneksi dicatat untuk debugging; event tidak membuat subscription ganda.
 
 ### QO-09 — Detail dan aksi status pesanan admin
 
 **User story:** Sebagai admin, saya ingin memeriksa detail pesanan dan memperbarui status pesanan maupun pembayaran.
 
 **Task teknis**
-- Buat halaman detail order dan mutation update status.
+- Buka detail order dalam sheet dari sisi kanan di halaman `/admin/orders`; gunakan tombol Detail pada setiap baris.
+- Tampilkan customer, alamat/catatan, item, total, dan metode pembayaran.
+- Sediakan select status pesanan dan pembayaran dengan tombol Simpan; tampilkan state pending/sukses/error.
 - Batasi nilai status pada pilihan yang valid; tampilkan state pending/sukses/error.
 - Invalidasi cache admin dan pastikan pelanggan mendapat status terbaru melalui polling.
-- Uji perpindahan ke cancelled dengan trigger restock.
+- Status pesanan cancelled final dan tidak dapat dibuka kembali; payment status dapat dikoreksi dua arah.
+- Uji perpindahan ke cancelled dengan trigger restock dan pastikan stok kembali tepat satu kali.
 
 **Kriteria selesai**
 - Perubahan status dan payment status tersimpan dan terlihat pada dashboard/detail guest.

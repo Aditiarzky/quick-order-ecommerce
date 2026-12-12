@@ -32,7 +32,21 @@ async function AdminContent({ children }: { children: ReactNode }) {
             QuickOrder
           </Link>
           <div className="flex items-center gap-4">
-            <span className="text-sm font-medium text-[#59666c]">Admin</span>
+            <nav aria-label="Navigasi admin" className="flex items-center gap-3 text-sm">
+              <Link
+                href="/admin"
+                className="text-[#59666c] transition-colors hover:text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
+              >
+                Ringkasan
+              </Link>
+              <Link
+                href="/admin/orders"
+                className="text-[#59666c] transition-colors hover:text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
+              >
+                Transaksi
+              </Link>
+            </nav>
+            <span className="hidden text-sm font-medium text-[#59666c] sm:inline">Admin</span>
             <AdminLogoutButton />
           </div>
         </div>
