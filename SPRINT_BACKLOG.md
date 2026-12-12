@@ -1,0 +1,246 @@
+# Detailed Backlog — QuickOrder Sprint 1
+
+## Ringkasan kapasitas
+
+- **Cakupan yang diminta:** seluruh 14 acceptance criteria dalam `REQUIREMENTS.md`.
+- **Batas sprint yang direncanakan:** 1,5 hari kerja. Mengikuti rencana sebelumnya, kapasitas perencanaan adalah **12 jam efektif**.
+- **Estimasi backlog:** **43 jam-orang**, belum termasuk waktu tunggu akses/layanan eksternal. Rentang ketidakpastian awal sekitar **34–52 jam-orang** karena fitur belum diimplementasikan dan scaffold berbeda dari target dokumen.
+- **Kesimpulan:** backlog lengkap ini dapat dicatat dalam satu sprint sesuai permintaan, tetapi **tidak realistis untuk dijanjikan selesai dalam 12 jam**. Kekurangan kapasitas estimasi dasar adalah **31 jam-orang**. Jangan menurunkan persyaratan keamanan atau integritas transaksi demi mengejar kapasitas.
+
+Estimasi adalah jam kerja engineering untuk seorang kontributor, bukan durasi kalender. Asumsi perhitungan: implementasi UI fungsional tanpa polish khusus; akses proyek Supabase/Cloudinary dan env disediakan; provisioning akun/layanan serta waktu tunggu approval tidak dihitung. Keputusan target sprint adalah mempertahankan Next.js 16 dan `app/` di root; migrasi ke Next.js 15/`src/` tidak termasuk.
+
+## Progress
+
+- [x] **QO-01 — Fondasi aplikasi dan integrasi Supabase:** selesai. ESLint dan production build lulus; endpoint health Supabase Auth membalas HTTP 200.
+- [ ] **QO-02–QO-14:** belum dikerjakan. Estimasi sisa backlog: **40,5 jam-orang**.
+
+## Backlog sprint
+
+| ID | Prioritas | Story | Estimasi | Dependensi | AC |
+|---|---|---|---:|---|---|
+| QO-01 | P0 | Fondasi aplikasi dan integrasi Supabase | 2,5 jam | — | — |
+| QO-02 | P0 | Skema, RPC, RLS, dan integritas stok | 5 jam | QO-01 | 2, 5, 10 |
+| QO-03 | P0 | Katalog produk dan keranjang guest | 3,5 jam | QO-01, QO-02 | 1, 11, 14 |
+| QO-04 | P0 | Checkout dan pembuatan pesanan atomik | 3,5 jam | QO-02, QO-03 | 1, 2 |
+| QO-05 | P0 | Pesanan Saya dan pelacakan kode | 2,5 jam | QO-01, QO-02, QO-04 | 3, 4, 9 |
+| QO-06 | P0 | Login dan proteksi admin | 2,5 jam | QO-01, QO-02 | 6 |
+| QO-07 | P1 | Ringkasan dan grafik dashboard | 4 jam | QO-02, QO-06 | 7 |
+| QO-08 | P1 | Tabel transaksi dan pembaruan Realtime | 3,5 jam | QO-02, QO-06, QO-07 | 7, 8 |
+| QO-09 | P1 | Detail dan aksi status pesanan admin | 1,5 jam | QO-02, QO-06, QO-08 | 9, 10 |
+| QO-10 | P1 | CRUD dan status aktif produk | 3,5 jam | QO-02, QO-06 | 11, 13 |
+| QO-11 | P1 | Upload dan penghapusan gambar Cloudinary | 3 jam | QO-06, QO-10 | 12, 13 |
+| QO-12 | P1 | State UX dan responsivitas | 1,5 jam | QO-03–QO-11 | 14 |
+| QO-13 | P0 | Uji integrasi, keamanan, dan acceptance | 5 jam | QO-04–QO-12 | 1–14 |
+| QO-14 | P1 | Konfigurasi dan verifikasi deployment Vercel | 1,5 jam | QO-13 | 14 |
+|  |  | **Total** | **43 jam** |  |  |
+
+### QO-01 — Fondasi aplikasi dan integrasi Supabase
+
+**User story:** Sebagai tim pengembang, saya ingin fondasi data dan aplikasi siap agar seluruh fitur memakai pola client, tipe, validasi, serta cache yang konsisten.
+
+**Task teknis**
+- Pertahankan scaffold Next.js 16 dengan `app/` root sesuai keputusan; sesuaikan implementasi requirement ke struktur tersebut tanpa migrasi versi.
+- Siapkan Supabase browser/server client dengan `@supabase/ssr`, env example tanpa nilai rahasia, tipe domain, validator dan format dasar.
+- Siapkan QueryClient/provider, query keys, dan toast. Provider root menjadi tempat pemasangan context; implementasi CartContext/MyOrdersContext tetap berada di QO-03/QO-05.
+
+**Kriteria selesai**
+- Aplikasi dapat membuat koneksi Supabase pada sisi yang benar; secret tidak masuk bundle client.
+- Query/provider tersedia untuk Client Components; struktur aktif dipakai konsisten.
+
+### QO-02 — Skema, RPC, RLS, dan integritas stok
+
+**User story:** Sebagai pemilik toko, saya ingin data transaksi dan stok dijaga di database agar pesanan tetap akurat meski ada permintaan bersamaan.
+
+**Task teknis**
+- Terapkan tabel, constraint, foreign key dan index untuk produk, pesanan, item, dan admin.
+- Terapkan RLS dan grants least-privilege untuk guest, authenticated user, dan admin.
+- Implementasikan RPC pembuatan order atomik: validasi input, baca harga dari database, lock/check stok, hitung total, simpan item dan kurangi stok.
+- Implementasikan kode unik serta RPC lookup satu pesanan dan daftar kode; keluarkan hanya field yang diizinkan untuk guest.
+- Tambahkan trigger restock saat pesanan dibatalkan, RPC agregasi dashboard, konfigurasi Realtime dan seed produk.
+- Verifikasi akses anon ke tabel order dan eksekusi RPC admin.
+
+**Kriteria selesai**
+- Harga dari klien tidak dipercaya; order gagal secara atomik jika item/kuantitas/stok tidak valid.
+- Guest tidak dapat membaca tabel order secara langsung atau menerima data pribadi yang dilarang.
+- Pembatalan tidak menggandakan restock; fungsi dashboard hanya dapat dipanggil admin.
+
+### QO-03 — Katalog produk dan keranjang guest
+
+**User story:** Sebagai customer, saya ingin mencari produk dan mengatur keranjang tanpa membuat akun.
+
+**Task teknis**
+- Buat query/hook katalog untuk produk aktif, pencarian dan filter kategori.
+- Buat kartu produk dengan harga, stok, gambar/fallback, dan aksi tambah.
+- Buat CartContext dengan hydrate/persist `localStorage`, penggabungan produk, ubah kuantitas, hapus dan total.
+- Buat halaman keranjang dengan batas kuantitas berdasarkan stok yang diketahui dan navigasi ke checkout.
+
+**Kriteria selesai**
+- Hanya produk aktif yang terlihat; kuantitas dan total keranjang terbarui konsisten.
+- Keranjang bertahan setelah refresh dan tampilan dapat digunakan pada viewport mobile.
+
+### QO-04 — Checkout dan pembuatan pesanan atomik
+
+**User story:** Sebagai customer, saya ingin mengirim pesanan guest dengan data kontak dan metode pembayaran yang valid.
+
+**Task teknis**
+- Buat form checkout dengan validasi nama, nomor telepon, alamat/catatan opsional, serta COD/transfer.
+- Kirim item ke RPC tanpa mempercayai harga dari client.
+- Tampilkan state proses/error, cegah submit ganda dan tampilkan error stok dari server.
+- Saat berhasil, simpan kode pesanan, kosongkan keranjang dan arahkan ke detail pesanan.
+
+**Kriteria selesai**
+- Satu transaksi menerima minimal dua produk berbeda; total server sama dengan hasil harga database.
+- Kuantitas yang melebihi stok ditolak dengan pesan yang jelas; tidak ada stok negatif.
+
+### QO-05 — Pesanan Saya dan pelacakan kode
+
+**User story:** Sebagai customer guest, saya ingin menemukan kembali pesanan dan memantau statusnya setelah meninggalkan halaman.
+
+**Task teknis**
+- Buat MyOrdersContext yang hydrate/persist kode pesanan dengan batas jumlah dan tanpa duplikat.
+- Buat daftar Pesanan Saya dari RPC kode tersimpan, aksi hapus, dan input pelacakan kode manual.
+- Buat halaman detail berdasarkan kode dengan daftar item, total, status, status pembayaran dan instruksi transfer dari env.
+- Tambahkan polling maksimal 15 detik dan tampilan untuk kode yang tidak ditemukan.
+
+**Kriteria selesai**
+- Kode pesanan tetap tersedia setelah refresh; kode valid menampilkan detail dan kode invalid menampilkan pesan tidak ditemukan.
+- Perubahan status admin tampak pada pembaruan guest berikutnya paling lambat 15 detik.
+
+### QO-06 — Login dan proteksi admin
+
+**User story:** Sebagai admin, saya ingin login dengan akun terdaftar dan memastikan pengguna lain tidak dapat membuka dashboard.
+
+**Task teknis**
+- Buat login Supabase Auth email/password dan redirect sesuai sesi.
+- Implementasikan middleware untuk refresh sesi dan melindungi rute admin.
+- Periksa keanggotaan `admin_users` di server layout; tolak user yang bukan admin.
+- Sediakan logout dan state error login yang layak.
+
+**Kriteria selesai**
+- Guest diarahkan ke login; authenticated non-admin tetap ditolak.
+- Pemeriksaan otorisasi berlangsung di server, bukan hanya menyembunyikan UI.
+
+### QO-07 — Ringkasan dan grafik dashboard
+
+**User story:** Sebagai admin, saya ingin melihat metrik dan tren penjualan dalam rentang waktu yang dipilih.
+
+**Task teknis**
+- Buat hook query untuk RPC ringkasan, penjualan per hari, dan produk terlaris.
+- Buat kartu total pendapatan, order, rata-rata order, pending, dan item terjual.
+- Buat grafik tren, produk terlaris, dan komposisi status.
+- Tambahkan filter hari ini/7 hari/30 hari dengan default 7 hari serta loading/error/empty states.
+
+**Kriteria selesai**
+- Nilai dan grafik mengikuti rentang waktu serta definisi pendapatan pada requirement.
+- Data hanya tersedia bagi admin dan error menyediakan cara mencoba lagi.
+
+### QO-08 — Tabel transaksi dan pembaruan Realtime
+
+**User story:** Sebagai admin, saya ingin melihat transaksi yang dapat dicari dan berubah otomatis saat ada aktivitas baru.
+
+**Task teknis**
+- Buat query daftar order beserta item, filter tanggal/status/kode/nama dan pagination.
+- Buat tabel responsif dengan detail customer, item, nilai dan status pembayaran/pesanan.
+- Subscribe perubahan tabel `orders`, invalidasi query admin, dan tampilkan status koneksi.
+- Beri toast untuk INSERT serta indikator visual baris baru; bersihkan subscription saat unmount.
+- Uji event dari sesi/tab terpisah dan ukur waktu pembaruan.
+
+**Kriteria selesai**
+- Tabel berubah tanpa refresh saat order baru muncul, dengan target kurang dari 3 detik.
+- Kegagalan koneksi ditampilkan; event tidak membuat subscription ganda.
+
+### QO-09 — Detail dan aksi status pesanan admin
+
+**User story:** Sebagai admin, saya ingin memeriksa detail pesanan dan memperbarui status pesanan maupun pembayaran.
+
+**Task teknis**
+- Buat halaman detail order dan mutation update status.
+- Batasi nilai status pada pilihan yang valid; tampilkan state pending/sukses/error.
+- Invalidasi cache admin dan pastikan pelanggan mendapat status terbaru melalui polling.
+- Uji perpindahan ke cancelled dengan trigger restock.
+
+**Kriteria selesai**
+- Perubahan status dan payment status tersimpan dan terlihat pada dashboard/detail guest.
+- Pembatalan mengembalikan stok tepat satu kali.
+
+### QO-10 — CRUD dan status aktif produk
+
+**User story:** Sebagai admin, saya ingin menambah, mengubah, menonaktifkan, dan menghapus produk sesuai riwayat transaksinya.
+
+**Task teknis**
+- Buat tabel produk dengan pencarian, filter kategori/status dan pagination.
+- Buat form create/edit dengan validasi nama, harga, stok, deskripsi dan status.
+- Implementasikan toggle aktif serta invalidasi query storefront/admin setelah mutation.
+- Konfirmasi hapus; tangani foreign-key `23503` dengan pesan dan aksi nonaktifkan.
+- Hapus permanen produk yang belum pernah dipesan dan pertahankan snapshot riwayat produk yang sudah dipesan.
+
+**Kriteria selesai**
+- Produk nonaktif tidak tampil di storefront.
+- Produk yang sudah dirujuk order tidak dihapus permanen; UI memberi opsi menonaktifkan.
+
+### QO-11 — Upload dan penghapusan gambar Cloudinary
+
+**User story:** Sebagai admin, saya ingin mengunggah dan mengganti gambar produk tanpa membocorkan secret.
+
+**Task teknis**
+- Validasi JPG/PNG/WebP dan batas ukuran 2 MB; tampilkan preview, loading dan error.
+- Buat endpoint sign yang memeriksa admin dan menghasilkan signature untuk folder yang ditentukan.
+- Upload dari browser menggunakan signature; simpan URL dan public ID bersama form produk.
+- Buat endpoint delete yang memeriksa admin dan membatasi `public_id` ke folder produk.
+- Setelah update/delete database sukses, hapus gambar lama; kegagalan hapus dicatat tanpa membatalkan operasi database.
+- Tambahkan transformasi URL Cloudinary dan konfigurasi remote image bila menggunakan `next/image`.
+
+**Kriteria selesai**
+- Hanya admin dapat meminta signature atau penghapusan; Cloudinary secret hanya digunakan server-side.
+- Gambar tampil di katalog; gambar produk yang belum pernah dipesan dihapus dari Cloudinary saat produk dihapus.
+
+### QO-12 — State UX dan responsivitas
+
+**User story:** Sebagai pengguna, saya ingin aplikasi berbahasa Indonesia yang tetap jelas saat loading, error, kosong, dan di layar kecil.
+
+**Task teknis**
+- Pastikan semua halaman data memiliki loading, error/retry dan empty states.
+- Terapkan format Rupiah dan tanggal `Asia/Jakarta`, badge status, fallback gambar dan toast.
+- Periksa navbar dan alur utama pada lebar minimal 360 px serta desktop.
+- Perbaiki masalah aksesibilitas dasar pada label, fokus dan aksi kontrol.
+
+**Kriteria selesai**
+- Storefront, halaman pesanan dan admin dapat digunakan pada mobile dan desktop; teks UI berbahasa Indonesia.
+
+### QO-13 — Uji integrasi, keamanan, dan acceptance
+
+**User story:** Sebagai pemilik produk, saya ingin memverifikasi alur utama dan batas keamanan sebelum aplikasi dirilis.
+
+**Task teknis**
+- Uji checkout dua produk, harga authoritative, stok cukup/tidak cukup, dan rollback atomik.
+- Uji localStorage, kode valid/tidak valid, polling status, dan batas data RPC guest.
+- Uji akses guest/non-admin/admin, RLS tabel, endpoint Cloudinary dan perlindungan secret.
+- Uji status/payment update, restock, toggle produk, FK delete behavior, dan invalidasi cache.
+- Jalankan lint/build; lakukan smoke test mobile/desktop dan pengujian Realtime lintas tab.
+- Perbaiki blocker yang ditemukan dan catat hasil uji/gap yang masih tersisa.
+
+**Kriteria selesai**
+- Semua acceptance criteria 1–14 memiliki bukti uji yang sesuai; tidak cukup hanya memeriksa tampilan.
+
+### QO-14 — Konfigurasi dan verifikasi deployment Vercel
+
+**User story:** Sebagai pemilik, saya ingin aplikasi tersedia pada preview/production dengan environment yang dikonfigurasi dengan aman.
+
+**Task teknis**
+- Konfigurasikan env Supabase, Cloudinary dan pembayaran di Vercel tanpa memasukkan nilai rahasia ke repository.
+- Deploy build dan verifikasi health, storefront, login/admin, gambar dan koneksi Realtime.
+- Catat konfigurasi yang belum tersedia atau blocker izin/layanan.
+
+**Kriteria selesai**
+- Deployment dapat dibuka dan alur utama berfungsi dengan env target; tidak ada secret dalam source/build client.
+
+## Dependensi dan hal yang perlu diputuskan sebelum mulai
+
+- Keputusan target sprint: pertahankan Next.js 16 + root `app/`, meskipun berbeda dari requirement yang menyebut Next.js 15 + `src/`. Migrasi ke target requirement bukan bagian backlog ini.
+- Siapkan akses ke Supabase project/SQL Editor, akun admin test, Cloudinary, dan Vercel; waktu tunggu akses tidak termasuk 43 jam.
+- Konfirmasi definisi akun admin dan database target untuk menjalankan migration/seed.
+- Requirement menyebut total 1,5 hari, tetapi tidak menetapkan jumlah jam efektif; hitungan kapasitas 12 jam mengikuti rencana sebelumnya. Ubah kapasitas jika kalender tim berbeda.
+
+## Rekomendasi komitmen
+
+Pertahankan semua QO-01–QO-14 sebagai backlog dalam sprint yang diminta, tetapi tandai sprint **overcommitted** sampai kapasitas atau scope dinegosiasikan. Dengan kapasitas 12 jam, jangan menyatakan semua 14 acceptance criteria akan selesai. Pemilik produk perlu memilih salah satu perubahan: menambah kapasitas/waktu, mengurangi acceptance criteria sprint ini, atau menerima target MVP tanpa klaim seluruh requirement selesai.
