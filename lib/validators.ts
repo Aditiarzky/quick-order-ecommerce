@@ -91,6 +91,39 @@ export const productRecordSchema = z.object({
   created_at: z.string(),
 });
 
+const dashboardMetricSchema = z.number().finite().nonnegative();
+const dashboardCountSchema = z.number().int().nonnegative();
+
+export const dashboardSummarySchema = z.object({
+  total_revenue: dashboardMetricSchema,
+  total_orders: dashboardCountSchema,
+  avg_order_value: dashboardMetricSchema,
+  pending_orders: dashboardCountSchema,
+  items_sold: dashboardCountSchema,
+  status_breakdown: z.object({
+    pending: dashboardCountSchema,
+    processing: dashboardCountSchema,
+    completed: dashboardCountSchema,
+    cancelled: dashboardCountSchema,
+  }),
+});
+
+export const salesByDaySchema = z.array(
+  z.object({
+    day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    revenue: dashboardMetricSchema,
+    order_count: dashboardCountSchema,
+  }),
+);
+
+export const topProductsSchema = z.array(
+  z.object({
+    product_name: z.string().min(1),
+    total_qty: dashboardCountSchema,
+    total_sales: dashboardMetricSchema,
+  }),
+);
+
 export const cartItemsSchema = z
   .array(
     z.object({
