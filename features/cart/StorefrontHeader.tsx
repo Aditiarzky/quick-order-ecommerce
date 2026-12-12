@@ -22,14 +22,14 @@ export function StorefrontHeader() {
         >
           <Link
             href="/#produk"
-            className="whitespace-nowrap text-xs font-medium text-[#36424a] underline-offset-4 hover:text-[#175c9c] hover:underline sm:text-sm"
+            className="inline-flex min-h-11 items-center whitespace-nowrap px-1 text-xs font-medium text-[#36424a] underline-offset-4 hover:text-[#175c9c] hover:underline sm:text-sm"
           >
             Katalog
           </Link>
           <Link
             href="/my-orders"
             aria-label="Pesanan Saya"
-            className="inline-flex min-h-10 items-center gap-1 whitespace-nowrap text-xs font-medium text-[#36424a] underline-offset-4 hover:text-[#175c9c] hover:underline sm:gap-2 sm:text-sm"
+            className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-xs font-medium text-[#36424a] underline-offset-4 hover:text-[#175c9c] hover:underline sm:gap-2 sm:text-sm"
           >
             <ClipboardList aria-hidden="true" size={16} strokeWidth={1.8} />
             <span className="sm:hidden">Pesanan</span>
@@ -37,7 +37,7 @@ export function StorefrontHeader() {
           </Link>
           <Link
             href="/cart"
-            className="inline-flex min-h-10 items-center gap-1 border-b-2 border-[#175c9c] px-1 text-xs font-semibold text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c] sm:gap-2 sm:text-sm"
+            className="inline-flex min-h-11 items-center gap-1 border-b-2 border-[#175c9c] px-1 text-xs font-semibold text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c] sm:gap-2 sm:text-sm"
             aria-label={`Keranjang, ${totalItems} item`}
           >
             <ShoppingBag aria-hidden="true" size={17} strokeWidth={1.8} />

@@ -119,7 +119,7 @@ export function ProductCard({
         type="button"
         onClick={handleAdd}
         disabled={!isHydrated || isOutOfStock || isAtStockLimit}
-        className="mt-4 w-full gap-2 border-[#175c9c] bg-[#175c9c] text-white hover:bg-[#104a7d] disabled:border-[#c5cbc9] disabled:bg-[#e7e9e6] disabled:text-[#626c70]"
+        className="mt-4 min-h-11 w-full gap-2 border-[#175c9c] bg-[#175c9c] text-white transition-colors hover:bg-[#104a7d] disabled:border-[#c5cbc9] disabled:bg-[#e7e9e6] disabled:text-[#626c70]"
         aria-label={`Tambah ${product.name} ke keranjang`}
       >
         {!isOutOfStock && <Plus aria-hidden="true" size={15} />}

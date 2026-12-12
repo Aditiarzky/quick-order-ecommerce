@@ -194,9 +194,18 @@ export function AdminProductForm({ productId }: { productId?: string }) {
           <p role="alert" className="mt-2 text-sm leading-6 text-[#7b2f27]">
             {productQuery.error.message}
           </p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={productQuery.isFetching}
+            onClick={() => void productQuery.refetch()}
+            className="mt-4 border-[#b65b4d] text-[#7b2f27] hover:bg-[#f8e6e2]"
+          >
+            {productQuery.isFetching ? "Memuat..." : "Coba lagi"}
+          </Button>
           <Link
             href="/admin/products"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#175c9c] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#175c9c] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
           >
             <ArrowLeft aria-hidden="true" size={16} />
             Kembali ke produk

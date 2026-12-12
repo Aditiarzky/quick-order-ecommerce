@@ -1,7 +1,6 @@
 "use client";
 
 import { useDeferredValue, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -43,6 +42,7 @@ import {
 import { useAdminProducts } from "@/hooks/useAdminProducts";
 import { cldUrl } from "@/lib/cloudinary";
 import { formatCurrency } from "@/lib/format";
+import { ProductImage } from "@/features/products/ProductCard";
 import type { Product } from "@/types/domain";
 
 const pageSize = 10;
@@ -350,26 +350,11 @@ export function AdminProducts() {
                     <TableCell>
                       <div className="flex min-w-[15rem] items-center gap-3">
                         <div className="relative size-14 shrink-0 overflow-hidden bg-[#f0f1ee]">
-                          {product.image_url ? (
-                            <Image
-                              src={
-                                cldUrl(product.image_url, { w: 112, h: 112 }) ??
-                                product.image_url
-                              }
-                              alt=""
-                              fill
-                              sizes="56px"
-                              className="object-contain p-1"
-                            />
-                          ) : (
-                            <div
-                              className="flex h-full items-center justify-center text-[#59666c]"
-                              role="img"
-                              aria-label={`${product.name}, gambar tidak tersedia`}
-                            >
-                              <PackageOpen aria-hidden="true" size={20} />
-                            </div>
-                          )}
+                          <ProductImage
+                            src={cldUrl(product.image_url, { w: 112, h: 112 })}
+                            alt={product.name}
+                            sizes="56px"
+                          />
                         </div>
                         <div className="min-w-0">
                           <p className="max-w-[24ch] truncate font-semibold text-[#1d252b]">
@@ -455,11 +440,13 @@ export function AdminProducts() {
                   type="button"
                   variant="outline"
                   size="sm"
+                  aria-label="Halaman sebelumnya"
                   disabled={page === 0}
                   onClick={() => setPage((current) => Math.max(0, current - 1))}
+                  className="min-h-11 min-w-11 px-2 sm:min-h-9 sm:min-w-0 sm:px-3"
                 >
                   <ArrowLeft aria-hidden="true" size={14} />
-                  Sebelumnya
+                  <span className="sr-only sm:not-sr-only">Sebelumnya</span>
                 </Button>
                 <span className="min-w-16 text-center text-sm tabular-nums text-[#36424a]">
                   {page + 1} / {totalPages}
@@ -468,12 +455,14 @@ export function AdminProducts() {
                   type="button"
                   variant="outline"
                   size="sm"
+                  aria-label="Halaman berikutnya"
                   disabled={page + 1 >= totalPages}
                   onClick={() =>
                     setPage((current) => Math.min(totalPages - 1, current + 1))
                   }
+                  className="min-h-11 min-w-11 px-2 sm:min-h-9 sm:min-w-0 sm:px-3"
                 >
-                  Berikutnya
+                  <span className="sr-only sm:not-sr-only">Berikutnya</span>
                   <ArrowRight aria-hidden="true" size={14} />
                 </Button>
               </div>

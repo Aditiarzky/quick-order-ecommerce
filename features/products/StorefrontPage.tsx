@@ -118,7 +118,7 @@ export function StorefrontPage() {
                   type="button"
                   aria-pressed={category === null}
                   onClick={() => setCategory(null)}
-                  className={`min-h-9 border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#175c9c] ${
+                  className={`inline-flex min-h-11 items-center border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#175c9c] ${
                     category === null
                       ? "border-[#175c9c] bg-[#175c9c] text-white"
                       : "border-[#b8c0bd] bg-transparent text-[#36424a] hover:border-[#175c9c] hover:text-[#175c9c]"
@@ -134,7 +134,7 @@ export function StorefrontPage() {
                     onClick={() =>
                       setCategory((current) => (current === value ? null : value))
                     }
-                    className={`min-h-9 border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#175c9c] ${
+                    className={`inline-flex min-h-11 items-center border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#175c9c] ${
                       category === value
                         ? "border-[#175c9c] bg-[#175c9c] text-white"
                         : "border-[#b8c0bd] bg-transparent text-[#36424a] hover:border-[#175c9c] hover:text-[#175c9c]"

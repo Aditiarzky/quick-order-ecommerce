@@ -27,6 +27,13 @@ const orderStatusLabels: Record<OrderStatus, string> = {
   cancelled: "Dibatalkan",
 };
 
+const orderStatusStyles: Record<OrderStatus, string> = {
+  pending: "border-[#c17a31] text-[#7b4a1b]",
+  processing: "border-[#175c9c] text-[#175c9c]",
+  completed: "border-[#3f6b51] text-[#31553f]",
+  cancelled: "border-[#9b3d32] text-[#7b2f27]",
+};
+
 const paymentMethodLabels: Record<PaymentMethod, string> = {
   cod: "COD",
   transfer: "Transfer bank",
@@ -153,8 +160,12 @@ export function OrderConfirmationPage({ code }: { code: string }) {
                   <dt className="text-xs uppercase tracking-wide text-[#59666c]">
                     Status pesanan
                   </dt>
-                  <dd className="mt-1 font-medium">
-                    {orderStatusLabels[orderQuery.data.status]}
+                  <dd className="mt-2">
+                    <span
+                      className={`inline-flex border px-2 py-1 text-xs font-medium ${orderStatusStyles[orderQuery.data.status]}`}
+                    >
+                      {orderStatusLabels[orderQuery.data.status]}
+                    </span>
                   </dd>
                 </div>
                 <div>

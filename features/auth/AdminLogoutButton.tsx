@@ -40,7 +40,7 @@ export function AdminLogoutButton() {
         variant="outline"
         onClick={() => void signOut()}
         disabled={isSubmitting}
-        className="border-[#b8c0bd] text-[#36424a]"
+        className="min-h-11 border-[#b8c0bd] text-[#36424a]"
       >
         <LogOut aria-hidden="true" size={15} />
         {isSubmitting ? "Keluar..." : "Keluar"}

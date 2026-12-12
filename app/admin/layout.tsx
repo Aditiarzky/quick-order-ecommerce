@@ -24,35 +24,40 @@ async function AdminContent({ children }: { children: ReactNode }) {
       className="min-h-screen bg-[#fafaf8] text-[#1d252b]"
     >
       <header className="border-b border-[#d9dedb]">
-        <div className="mx-auto flex min-h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:px-12">
+        <div className="mx-auto flex min-h-16 max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:flex-nowrap sm:px-8 sm:py-0 lg:px-12">
           <Link
             href="/"
             className="text-lg font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
           >
             QuickOrder
           </Link>
-          <div className="flex items-center gap-4">
-            <nav aria-label="Navigasi admin" className="flex items-center gap-3 text-sm">
+          <div className="order-1 flex w-full items-center justify-between gap-3 sm:order-none sm:w-auto sm:gap-4">
+            <nav
+              aria-label="Navigasi admin"
+              className="flex items-center gap-2 text-sm sm:gap-3"
+            >
               <Link
                 href="/admin"
-                className="text-[#59666c] transition-colors hover:text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
+                className="inline-flex min-h-11 items-center text-[#59666c] transition-colors hover:text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
               >
                 Ringkasan
               </Link>
               <Link
                 href="/admin/orders"
-                className="text-[#59666c] transition-colors hover:text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
+                className="inline-flex min-h-11 items-center text-[#59666c] transition-colors hover:text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
               >
                 Transaksi
               </Link>
               <Link
                 href="/admin/products"
-                className="text-[#59666c] transition-colors hover:text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
+                className="inline-flex min-h-11 items-center text-[#59666c] transition-colors hover:text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
               >
                 Produk
               </Link>
             </nav>
-            <span className="hidden text-sm font-medium text-[#59666c] sm:inline">Admin</span>
+            <span className="hidden text-sm font-medium text-[#59666c] sm:inline">
+              Admin
+            </span>
             <AdminLogoutButton />
           </div>
         </div>
