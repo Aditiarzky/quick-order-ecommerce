@@ -25,13 +25,58 @@ export const productSchema = z.object({
   is_active: z.boolean(),
 });
 
+export const orderCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^QO-[A-Z0-9]{6}$/, "Format kode: QO-XXXXXX");
+
 export const trackCodeSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^QO-[A-Z0-9]{6}$/, "Format kode: QO-XXXXXX"),
+  code: orderCodeSchema,
 });
+
+export const adminLoginSchema = z.object({
+  email: z.string().trim().email("Masukkan email yang valid."),
+  password: z.string().min(1, "Masukkan password."),
+});
+
+export const maxSavedOrderCodes = 50;
+
+export const savedOrderCodesSchema = z
+  .array(orderCodeSchema)
+  .max(maxSavedOrderCodes);
+
+export const guestOrderDetailSchema = z.object({
+  order_code: orderCodeSchema,
+  customer_name: z.string().min(1),
+  status: z.enum(["pending", "processing", "completed", "cancelled"]),
+  payment_method: z.enum(["cod", "transfer"]),
+  payment_status: z.enum(["unpaid", "paid"]),
+  total_amount: z.number().finite().nonnegative(),
+  created_at: z.string().min(1),
+  items: z.array(
+    z.object({
+      product_name: z.string().min(1),
+      unit_price: z.number().finite().nonnegative(),
+      quantity: z.number().int().positive(),
+      subtotal: z.number().finite().nonnegative(),
+    }),
+  ),
+});
+
+export const guestOrderSummarySchema = z.object({
+  order_code: orderCodeSchema,
+  status: z.enum(["pending", "processing", "completed", "cancelled"]),
+  payment_method: z.enum(["cod", "transfer"]),
+  payment_status: z.enum(["unpaid", "paid"]),
+  total_amount: z.number().finite().nonnegative(),
+  created_at: z.string().refine((value) => !Number.isNaN(Date.parse(value))),
+  item_count: z.number().int().nonnegative(),
+});
+
+export const guestOrderSummariesSchema = z
+  .array(guestOrderSummarySchema)
+  .max(maxSavedOrderCodes);
 
 export const productRecordSchema = z.object({
   id: z.string().uuid(),
@@ -62,5 +107,6 @@ export const cartItemsSchema = z
   });
 
 export type CheckoutValues = z.infer<typeof checkoutSchema>;
+export type AdminLoginValues = z.infer<typeof adminLoginSchema>;
 export type ProductValues = z.infer<typeof productSchema>;
 export type TrackCodeValues = z.infer<typeof trackCodeSchema>;

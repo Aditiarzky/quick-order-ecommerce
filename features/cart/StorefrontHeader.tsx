@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { ClipboardList, ShoppingBag } from "lucide-react";
 import { useCart } from "@/features/cart/CartContext";
 
 export function StorefrontHeader() {
@@ -16,20 +16,32 @@ export function StorefrontHeader() {
         >
           QuickOrder
         </Link>
-        <nav aria-label="Navigasi utama" className="flex items-center gap-5">
+        <nav
+          aria-label="Navigasi utama"
+          className="flex min-w-0 items-center gap-1 sm:gap-5"
+        >
           <Link
             href="/#produk"
-            className="text-sm font-medium text-[#36424a] underline-offset-4 hover:text-[#175c9c] hover:underline"
+            className="whitespace-nowrap text-xs font-medium text-[#36424a] underline-offset-4 hover:text-[#175c9c] hover:underline sm:text-sm"
           >
             Katalog
           </Link>
           <Link
+            href="/my-orders"
+            aria-label="Pesanan Saya"
+            className="inline-flex min-h-10 items-center gap-1 whitespace-nowrap text-xs font-medium text-[#36424a] underline-offset-4 hover:text-[#175c9c] hover:underline sm:gap-2 sm:text-sm"
+          >
+            <ClipboardList aria-hidden="true" size={16} strokeWidth={1.8} />
+            <span className="sm:hidden">Pesanan</span>
+            <span className="hidden sm:inline">Pesanan Saya</span>
+          </Link>
+          <Link
             href="/cart"
-            className="inline-flex min-h-10 items-center gap-2 border-b-2 border-[#175c9c] px-1 text-sm font-semibold text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c]"
+            className="inline-flex min-h-10 items-center gap-1 border-b-2 border-[#175c9c] px-1 text-xs font-semibold text-[#175c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#175c9c] sm:gap-2 sm:text-sm"
             aria-label={`Keranjang, ${totalItems} item`}
           >
             <ShoppingBag aria-hidden="true" size={17} strokeWidth={1.8} />
-            <span>Keranjang</span>
+            <span className="hidden min-[380px]:inline">Keranjang</span>
             <span className="min-w-5 border border-[#175c9c] px-1 text-center text-xs tabular-nums">
               {totalItems}
             </span>
