@@ -21,6 +21,15 @@ export type Product = {
   created_at: string;
 };
 
+export type CartItem = {
+  productId: string;
+  name: string;
+  price: number;
+  imageUrl: string | null;
+  quantity: number;
+  stock: number;
+};
+
 export type OrderItem = {
   id: string;
   order_id: string;

@@ -128,3 +128,13 @@
     @apply font-sans;
   }
 }
+
+[data-storefront] {
+  color-scheme: light;
+  scrollbar-color: #9aa4a2 #fafaf8;
+}
+
+[data-storefront] ::selection {
+  background: #175c9c;
+  color: #fff;
+}

@@ -12,7 +12,8 @@ Estimasi adalah jam kerja engineering untuk seorang kontributor, bukan durasi ka
 ## Progress
 
 - [x] **QO-01 — Fondasi aplikasi dan integrasi Supabase:** selesai. ESLint dan production build lulus; endpoint health Supabase Auth membalas HTTP 200.
-- [ ] **QO-02–QO-14:** belum dikerjakan. Estimasi sisa backlog: **40,5 jam-orang**.
+- [x] **QO-02 — Skema, RPC, RLS, dan integritas stok:** selesai. Pengguna mengonfirmasi eksekusi migrasi, publication Realtime, uji transaksi/restock dengan rollback, dan pendaftaran admin berhasil. Pemeriksaan public API juga menunjukkan 8 produk aktif, pembacaan anon `orders`/`order_items` kosong, lookup guest invalid mengembalikan null/array kosong, dan RPC dashboard menolak anon (401).
+- [ ] **QO-03–QO-14:** QO-03 sedang dikerjakan; QO-04–QO-14 belum dikerjakan. Estimasi sisa backlog **35,5 jam-orang**.
 
 ## Backlog sprint
 

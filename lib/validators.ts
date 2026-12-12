@@ -33,6 +33,34 @@ export const trackCodeSchema = z.object({
     .regex(/^QO-[A-Z0-9]{6}$/, "Format kode: QO-XXXXXX"),
 });
 
+export const productRecordSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  price: z.number().finite().nonnegative(),
+  stock: z.number().int().nonnegative(),
+  category: z.string().nullable(),
+  image_url: z.string().url().nullable(),
+  image_public_id: z.string().nullable(),
+  is_active: z.boolean(),
+  created_at: z.string(),
+});
+
+export const cartItemsSchema = z
+  .array(
+    z.object({
+      productId: z.string().uuid(),
+      name: z.string().min(1),
+      price: z.number().finite().nonnegative(),
+      imageUrl: z.string().url().nullable(),
+      quantity: z.number().int().min(1),
+      stock: z.number().int().min(1),
+    }),
+  )
+  .refine((items) => items.every((item) => item.quantity <= item.stock), {
+    message: "Cart quantity cannot exceed the saved stock.",
+  });
+
 export type CheckoutValues = z.infer<typeof checkoutSchema>;
 export type ProductValues = z.infer<typeof productSchema>;
 export type TrackCodeValues = z.infer<typeof trackCodeSchema>;

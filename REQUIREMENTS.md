@@ -426,12 +426,14 @@ grant execute on function top_products(timestamptz, timestamptz, int) to authent
 alter publication supabase_realtime add table orders;
 
 insert into products (name, description, price, stock, category, image_url) values
-('Kopi Susu Botol', 'Kopi susu gula aren 250 ml', 18000, 50, 'Minuman', '/images/kopi-susu.jpg'),
-('Teh Lemon Dingin', 'Teh lemon segar 250 ml', 12000, 60, 'Minuman', '/images/teh-lemon.jpg'),
-('Roti Cokelat', 'Roti lembut isi cokelat', 10000, 40, 'Makanan', '/images/roti-cokelat.jpg'),
-('Donat Gula', 'Donat empuk taburan gula', 8000, 45, 'Makanan', '/images/donat.jpg'),
-('Keripik Singkong', 'Keripik singkong pedas manis 100 g', 15000, 30, 'Camilan', '/images/keripik.jpg'),
-('Brownies Mini', 'Brownies cokelat potongan mini', 20000, 25, 'Camilan', '/images/brownies.jpg');
+('Kabel USB-C ke USB-C 1 m', 'Kabel braided, mendukung pengisian cepat hingga 60W', 45000, 80, 'Power', 'https://res.cloudinary.com/ddmtvnh6o/image/upload/v1797068349/my-app-folder/mflbpanuai08cqdh0xbp.webp'),
+('Charger GaN 33W', 'Charger kecil 2 port (USB-C dan USB-A), pengisian cepat', 149000, 35, 'Power', 'https://res.cloudinary.com/ddmtvnh6o/image/upload/v1797068395/my-app-folder/swnjwvahresy3u6jxtnh.webp'),
+('Powerbank 10.000 mAh', 'Powerbank slim dengan output USB-C PD 20W', 189000, 25, 'Power', 'https://res.cloudinary.com/ddmtvnh6o/image/upload/v1797068434/my-app-folder/r53xx10doew0kblfs65s.webp'),
+('Earbuds Bluetooth TWS', 'Earbuds nirkabel dengan casing charging, baterai hingga 24 jam', 175000, 30, 'Audio', 'https://res.cloudinary.com/ddmtvnh6o/image/upload/v1797068473/my-app-folder/mkiqcmlwnsf4d5vwdmqt.webp'),
+('Headphone Bluetooth', 'Headphone over-ear, bass kuat, bisa dilipat', 259000, 12, 'Audio', 'https://res.cloudinary.com/ddmtvnh6o/image/upload/v1797068506/my-app-folder/yofvqinxvlp7axalvx6v.webp'),
+('Mouse Wireless 2.4G', 'Mouse nirkabel senyap dengan receiver USB', 79000, 40, 'Aksesoris', 'https://res.cloudinary.com/ddmtvnh6o/image/upload/v1797068551/my-app-folder/i5kzh56rotiiwggbdjf9.webp'),
+('Stand Laptop Aluminium', 'Stand laptop lipat, tinggi bisa diatur', 119000, 4, 'Aksesoris', 'https://res.cloudinary.com/ddmtvnh6o/image/upload/v1797068587/my-app-folder/lgtjbn7ipetpnr34nibw.webp'),
+('Webcam Full HD 1080p', 'Webcam dengan mikrofon bawaan untuk meeting online', 229000, 0, 'Aksesoris', 'https://res.cloudinary.com/ddmtvnh6o/image/upload/v1797068587/my-app-folder/lgtjbn7ipetpnr34nibw.webp');
 ```
 
 Karena RLS aktif, event Realtime pada `orders` hanya diterima oleh admin (yang lolos policy select). Guest tidak berlangganan Realtime.
