@@ -45,7 +45,7 @@ export function useAdminOrders(
       let query = supabase
         .from("orders")
         .select(
-          "id, order_code, customer_name, customer_phone, payment_method, payment_status, status, total_amount, created_at, order_items(id, product_name, unit_price, quantity, subtotal)",
+          "id, order_code, customer_name, customer_phone, payment_method, payment_proof_url, payment_status, status, total_amount, created_at, order_items(id, product_name, unit_price, quantity, subtotal)",
           { count: "exact" },
         );
 

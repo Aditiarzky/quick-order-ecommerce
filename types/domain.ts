@@ -48,6 +48,7 @@ export type Order = {
   customer_address: string | null;
   note: string | null;
   payment_method: PaymentMethod;
+  payment_proof_url: string | null;
   payment_status: PaymentStatus;
   status: OrderStatus;
   total_amount: number;

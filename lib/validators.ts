@@ -88,6 +88,7 @@ export const adminOrderSchema = z.object({
   customer_name: z.string().min(1),
   customer_phone: z.string().min(1),
   payment_method: z.enum(["cod", "transfer"]),
+  payment_proof_url: z.string().url().nullable(),
   payment_status: z.enum(["unpaid", "paid"]),
   status: z.enum(["pending", "processing", "completed", "cancelled"]),
   total_amount: z.number().finite().nonnegative(),

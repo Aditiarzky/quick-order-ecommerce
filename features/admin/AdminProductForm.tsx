@@ -343,6 +343,7 @@ export function AdminProductForm({ productId }: { productId?: string }) {
 
           <div className="sm:col-span-2">
             <ProductImageUploader
+              key={`${productId ?? "new"}:${currentImageUrl ?? "empty-image"}`}
               imageUrl={currentImageUrl}
               disabled={isPending}
               onUploadingChange={setIsImageUploading}

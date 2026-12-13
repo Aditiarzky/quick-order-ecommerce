@@ -194,6 +194,25 @@ export function AdminOrderDetail({ code }: { code: string }) {
                 {order.payment_method === "cod" ? "COD" : "Transfer"}
               </dd>
             </div>
+            {order.payment_method === "transfer" && (
+              <div>
+                <dt className="text-[#59666c]">Bukti pembayaran</dt>
+                <dd className="mt-1">
+                  {order.payment_proof_url ? (
+                    <a
+                      href={order.payment_proof_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-[#175c9c] underline underline-offset-4 hover:text-[#104a7d]"
+                    >
+                      Lihat bukti transfer
+                    </a>
+                  ) : (
+                    <span className="text-[#7b2f27]">Belum diunggah</span>
+                  )}
+                </dd>
+              </div>
+            )}
           </dl>
         </section>
       </div>

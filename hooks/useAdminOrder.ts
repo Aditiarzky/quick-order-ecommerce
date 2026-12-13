@@ -7,7 +7,7 @@ import { adminOrderSchema } from "@/lib/validators";
 import type { OrderStatus, PaymentStatus } from "@/types/domain";
 
 const orderSelect =
-  "id, order_code, customer_name, customer_phone, customer_address, note, payment_method, payment_status, status, total_amount, created_at, order_items(id, product_name, unit_price, quantity, subtotal)";
+  "id, order_code, customer_name, customer_phone, customer_address, note, payment_method, payment_proof_url, payment_status, status, total_amount, created_at, order_items(id, product_name, unit_price, quantity, subtotal)";
 
 const adminOrderDetailSchema = adminOrderSchema.extend({
   customer_address: adminOrderSchema.shape.customer_name.nullable(),

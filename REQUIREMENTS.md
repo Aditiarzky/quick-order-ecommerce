@@ -446,9 +446,9 @@ Buat akun admin lewat Supabase Auth, lalu daftarkan: `insert into admin_users (u
 
 | Rute            | Fitur                                                                                                                                                            |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`             | Daftar produk aktif (gambar, nama, harga, stok), pencarian dan filter kategori, tombol tambah ke keranjang, ikon keranjang dengan badge jumlah item              |
-| `/cart`         | Daftar item, ubah kuantitas (+/- dan input), hapus item, total otomatis, tombol lanjut ke checkout                                                               |
-| `/checkout`     | Form: nama (wajib), telepon (wajib), alamat (opsional), catatan (opsional), pilihan pembayaran, ringkasan pesanan, tombol "Kirim Pesanan" (disabled saat proses) |
+| `/`             | Daftar produk aktif (gambar, nama, harga, stok), pencarian dan filter kategori, tombol tambah ke keranjang, ringkasan pesanan untuk mengubah kuantitas, menghapus item, melihat subtotal, dan lanjut ke checkout |
+| `/cart`         | Redirect ke ringkasan pesanan di katalog                                                                                                                           |
+| `/checkout`     | Form: nama (wajib), telepon (wajib), alamat (opsional), catatan (opsional), pilihan pembayaran, bukti transfer JPG/PNG maksimal 5 MB untuk metode transfer, ringkasan pesanan, modal konfirmasi transaksi sebelum pengiriman, tombol "Kirim Pesanan" (disabled saat proses) |
 | `/order/[code]` | Detail pesanan: kode, status, status pembayaran, item, total; jika transfer, tampilkan info rekening dan total; refetch otomatis tiap 15 detik                   |
 | `/my-orders`    | Daftar pesanan dari localStorage beserta status terbaru, input kode manual untuk melacak, tombol hapus dari daftar                                               |
 

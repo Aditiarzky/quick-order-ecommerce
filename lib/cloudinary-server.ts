@@ -1,6 +1,7 @@
 import "server-only";
 
 export const cloudinaryProductFolder = "quickorder/products";
+export const cloudinaryPaymentProofFolder = "quickorder/payment-proofs";
 export const legacyProductImageFolder = "my-app-folder";
 
 const allowedProductImageFolders = [

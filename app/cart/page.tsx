@@ -1,5 +1,5 @@
-import { CartPage } from "@/features/cart/CartPage";
+import { redirect } from "next/navigation";
 
 export default function CartRoute() {
-  return <CartPage />;
+  redirect("/#ringkasan-pesanan");
 }
