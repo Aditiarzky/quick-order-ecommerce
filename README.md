@@ -31,6 +31,46 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+QuickOrder tidak membutuhkan `vercel.json` khusus. Hubungkan repository ini ke Vercel sebagai project Next.js dan gunakan Node.js 20 atau yang lebih baru.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Environment variables
+
+Set variabel berikut pada **Preview** dan **Production** sesuai kebutuhan environment:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+# Alternatif legacy; gunakan hanya jika publishable key tidak dipakai.
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_BANK_NAME=
+NEXT_PUBLIC_BANK_ACCOUNT=
+NEXT_PUBLIC_BANK_HOLDER=
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
+NEXT_PUBLIC_CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+`CLOUDINARY_API_SECRET` hanya boleh disimpan sebagai environment variable server-side. Jangan menambahkan `service_role`, database password, atau secret Cloudinary ke variabel yang diawali `NEXT_PUBLIC_`.
+
+### Deployment checklist
+
+1. Jalankan migration Supabase secara berurutan, termasuk migration payment workflow dan laporan terbaru.
+2. Pastikan user admin terdaftar pada `public.admin_users`.
+3. Pastikan publication Realtime Supabase sudah mencakup tabel `public.orders`.
+4. Deploy branch ke Preview terlebih dahulu.
+5. Verifikasi route publik `/`, `/checkout`, `/my-orders`, `/order/<kode>`, dan `/login`.
+6. Verifikasi guest diarahkan dari `/admin` ke `/login`.
+7. Dengan akun admin, verifikasi `/admin`, `/admin/orders`, dan `/admin/products`.
+8. Uji signed upload produk dan bukti pembayaran; jangan menaruh secret di browser.
+9. Setelah acceptance smoke test lulus, promote Preview ke Production.
+
+### Post-deploy smoke test
+
+```powershell
+Invoke-WebRequest https://<deployment-domain>/
+Invoke-WebRequest https://<deployment-domain>/checkout
+Invoke-WebRequest https://<deployment-domain>/my-orders
+Invoke-WebRequest https://<deployment-domain>/admin -MaximumRedirection 0
+```
+
+Uji mutasi order, upload Cloudinary, Realtime, dan perubahan status sebaiknya dilakukan pada Preview dengan data uji, bukan langsung pada data Production.

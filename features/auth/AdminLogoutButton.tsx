@@ -19,7 +19,9 @@ export function AdminLogoutButton() {
       const { error } = await createClient().auth.signOut();
       if (error) {
         console.error("QuickOrder admin sign-out failed.", error);
-        setErrorMessage("Belum berhasil keluar. Periksa koneksi lalu coba lagi.");
+        setErrorMessage(
+          "Belum berhasil keluar. Periksa koneksi lalu coba lagi.",
+        );
         return;
       }
 
@@ -40,11 +42,14 @@ export function AdminLogoutButton() {
         variant="outline"
         onClick={() => void signOut()}
         disabled={isSubmitting}
-        className="min-h-11 border-[#b8c0bd] text-[#36424a]"
+        className="h-8 gap-1.5 px-2.5 py-1.5 text-xs sm:h-9 sm:gap-2 sm:px-4 sm:py-2 sm:text-sm border-[#b8c0bd] text-[#36424a]"
       >
-        <LogOut aria-hidden="true" size={15} />
-        {isSubmitting ? "Keluar..." : "Keluar"}
+        <LogOut aria-hidden="true" className="size-3.5 sm:size-[15px]" />
+        <p className="hidden md:block">
+          {isSubmitting ? "Keluar..." : "Keluar"}
+        </p>
       </Button>
+
       {errorMessage && (
         <p role="alert" className="max-w-56 text-right text-xs text-[#7b2f27]">
           {errorMessage}

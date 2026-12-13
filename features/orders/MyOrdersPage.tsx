@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -24,6 +25,7 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { qk } from "@/lib/queryKeys";
 import {
   guestOrderSummariesSchema,
+  guestOrderDetailSchema,
   trackCodeSchema,
   type TrackCodeValues,
 } from "@/lib/validators";
@@ -54,6 +56,7 @@ const paymentMethodLabels: Record<PaymentMethod, string> = {
 };
 
 const paymentStatusLabels: Record<PaymentStatus, string> = {
+  pending: "Menunggu pembayaran",
   unpaid: "Belum dibayar",
   paid: "Sudah dibayar",
 };
@@ -175,6 +178,7 @@ export function MyOrdersPage() {
     rememberOrderCode,
     removeOrderCode,
   } = useMyOrders();
+  const [trackError, setTrackError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -212,16 +216,43 @@ export function MyOrdersPage() {
   });
 
   async function trackOrder({ code }: TrackCodeValues) {
-    const saved = rememberOrderCode(code);
-    if (!saved) {
-      toast.warning(
-        "Kode tetap akan dilacak, tetapi tidak dapat disimpan di browser ini.",
-      );
-    } else {
-      toast.success(`Kode ${code} disimpan di Pesanan Saya.`);
-    }
+    setTrackError(null);
 
-    router.push(`/order/${encodeURIComponent(code)}`);
+    try {
+      const { data, error } = await createClient().rpc("get_order_by_code", {
+        p_code: code,
+      });
+
+      if (error) throw error;
+      if (data === null) {
+        setTrackError("Pesanan dengan kode tersebut tidak ditemukan.");
+        return;
+      }
+
+      const result = guestOrderDetailSchema.safeParse(data);
+      if (!result.success) {
+        setTrackError("Data pesanan memiliki format yang tidak valid.");
+        return;
+      }
+
+      const saved = rememberOrderCode(result.data.order_code);
+      if (!saved) {
+        toast.warning(
+          "Kode tetap akan dilacak, tetapi tidak dapat disimpan di browser ini.",
+        );
+      } else {
+        toast.success(
+          `Kode ${result.data.order_code} disimpan di Pesanan Saya.`,
+        );
+      }
+
+      router.push(`/order/${encodeURIComponent(result.data.order_code)}`);
+    } catch (error) {
+      console.error("QuickOrder order lookup failed.", error);
+      setTrackError(
+        "Pesanan belum dapat dicari. Periksa koneksi lalu coba lagi.",
+      );
+    }
   }
 
   function forgetOrder(code: string) {
@@ -255,10 +286,7 @@ export function MyOrdersPage() {
         <StorefrontHeader />
         <main className="mx-auto max-w-[900px] px-4 pb-16 pt-8 sm:px-8 sm:pt-11">
           <header className="border-b border-[#d9dedb] pb-5">
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[#175c9c]">
-              Pelacakan pesanan · Tanpa akun
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+            <h1 className=" text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
               Pesanan Saya
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#59666c]">
@@ -280,13 +308,14 @@ export function MyOrdersPage() {
             <form
               noValidate
               onSubmit={handleSubmit(trackOrder)}
-              className="sm:flex sm:items-end sm:gap-3"
+              className="space-y-2"
             >
-              <div className="min-w-0 flex-1 space-y-2">
-                <Label htmlFor="order-code" className="text-xs font-semibold">
-                  Lacak dengan kode pesanan
-                </Label>
-                <div className="relative">
+              <Label htmlFor="order-code" className="text-xs font-semibold">
+                Lacak dengan kode pesanan
+              </Label>
+
+              <div className="sm:flex sm:items-center sm:gap-3">
+                <div className="relative min-w-0 flex-1">
                   <Search
                     aria-hidden="true"
                     size={16}
@@ -305,31 +334,37 @@ export function MyOrdersPage() {
                     {...register("code")}
                   />
                 </div>
-                {errors.code?.message && (
-                  <p
-                    id="order-code-error"
-                    role="alert"
-                    className="text-sm text-[#9b3d32]"
-                  >
-                    {errors.code.message}
-                  </p>
-                )}
+
+                <Button
+                  type="submit"
+                  disabled={!isHydrated || isSubmitting}
+                  className="mt-3 min-h-11 w-full shrink-0 gap-2 bg-[#175c9c] px-5 text-white hover:bg-[#104a7d] sm:mt-0 sm:w-auto"
+                >
+                  Lacak pesanan
+                  <ArrowRight aria-hidden="true" size={16} />
+                </Button>
               </div>
 
-              <Button
-                type="submit"
-                disabled={!isHydrated || isSubmitting}
-                className="mt-3 min-h-11 w-full gap-2 bg-[#175c9c] px-5 text-white hover:bg-[#104a7d] sm:mt-0 sm:w-auto"
-              >
-                Lacak pesanan
-                <ArrowRight aria-hidden="true" size={16} />
-              </Button>
+              {errors.code?.message && (
+                <p
+                  id="order-code-error"
+                  role="alert"
+                  className="text-sm text-[#9b3d32]"
+                >
+                  {errors.code.message}
+                </p>
+              )}
+              {trackError && (
+                <p role="alert" className="text-sm text-[#9b3d32]">
+                  {trackError}
+                </p>
+              )}
             </form>
           </Card>
 
           <section className="mt-9" aria-labelledby="saved-orders-heading">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-baseline gap-2.5">
+              <div className="flex items-baseline gap-2.5 md:flex-row flex-col ">
                 <h2 id="saved-orders-heading" className="text-lg font-semibold">
                   Pesanan tersimpan
                 </h2>

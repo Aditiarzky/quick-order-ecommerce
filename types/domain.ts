@@ -6,7 +6,7 @@ export type OrderStatus =
 
 export type PaymentMethod = "cod" | "transfer";
 
-export type PaymentStatus = "unpaid" | "paid";
+export type PaymentStatus = "pending" | "unpaid" | "paid";
 
 export type Product = {
   id: string;
@@ -70,5 +70,6 @@ export type GuestOrderDetail = Omit<
   "item_count"
 > & {
   customer_name: string;
+  payment_proof_url: string | null;
   items: Pick<OrderItem, "product_name" | "unit_price" | "quantity" | "subtotal">[];
 };

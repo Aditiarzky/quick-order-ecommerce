@@ -153,7 +153,7 @@ create table orders (
   customer_address text,
   note text,
   payment_method text not null default 'cod' check (payment_method in ('cod','transfer')),
-  payment_status text not null default 'unpaid' check (payment_status in ('unpaid','paid')),
+  payment_status text not null default 'unpaid' check (payment_status in ('pending','unpaid','paid')),
   status text not null default 'pending' check (status in ('pending','processing','completed','cancelled')),
   total_amount numeric(12,2) not null default 0,
   created_at timestamptz not null default now()
@@ -448,8 +448,8 @@ Buat akun admin lewat Supabase Auth, lalu daftarkan: `insert into admin_users (u
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`             | Daftar produk aktif (gambar, nama, harga, stok), pencarian dan filter kategori, tombol tambah ke keranjang, ringkasan pesanan untuk mengubah kuantitas, menghapus item, melihat subtotal, dan lanjut ke checkout |
 | `/cart`         | Redirect ke ringkasan pesanan di katalog                                                                                                                           |
-| `/checkout`     | Form: nama (wajib), telepon (wajib), alamat (opsional), catatan (opsional), pilihan pembayaran, bukti transfer JPG/PNG maksimal 5 MB untuk metode transfer, ringkasan pesanan, modal konfirmasi transaksi sebelum pengiriman, tombol "Kirim Pesanan" (disabled saat proses) |
-| `/order/[code]` | Detail pesanan: kode, status, status pembayaran, item, total; jika transfer, tampilkan info rekening dan total; refetch otomatis tiap 15 detik                   |
+| `/checkout`     | Form data pemesan dan pilihan pembayaran; untuk transfer, instruksi dan upload bukti dilakukan setelah order dibuat di `/order/[code]`; modal konfirmasi transaksi sebelum pengiriman |
+| `/order/[code]` | Detail pesanan; untuk transfer menampilkan instruksi bank, upload/ganti bukti pembayaran, status menunggu verifikasi, dan status pembayaran setelah admin memverifikasi |
 | `/my-orders`    | Daftar pesanan dari localStorage beserta status terbaru, input kode manual untuk melacak, tombol hapus dari daftar                                               |
 
 Aturan checkout:

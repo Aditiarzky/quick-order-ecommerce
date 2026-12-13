@@ -12,12 +12,15 @@ const signatureSchema = z.object({
   signature: z.string().min(1),
   apiKey: z.string().min(1),
   cloudName: z.string().min(1),
+  allowedFormats: z.array(z.string().min(1)).min(1),
   maxFileSize: z.number().int().positive(),
 });
 
 const uploadSchema = z.object({ secure_url: z.string().url() });
 const apiErrorSchema = z.object({ error: z.string() });
-const cloudinaryErrorSchema = z.object({ error: z.object({ message: z.string() }) });
+const cloudinaryErrorSchema = z.object({
+  error: z.object({ message: z.string() }),
+});
 const allowedTypes = new Set(["image/jpeg", "image/png"]);
 const maxFileSize = 5 * 1024 * 1024;
 
@@ -74,19 +77,27 @@ export function PaymentProofUploader({
     onUploadingChange(true);
 
     try {
-      const signatureResponse = await fetch("/api/cloudinary/sign-payment-proof", {
-        method: "POST",
-      });
-      const signaturePayload: unknown = await signatureResponse.json().catch(() => null);
+      const signatureResponse = await fetch(
+        "/api/cloudinary/sign-payment-proof",
+        {
+          method: "POST",
+        },
+      );
+      const signaturePayload: unknown = await signatureResponse
+        .json()
+        .catch(() => null);
       if (!signatureResponse.ok) {
         const apiError = apiErrorSchema.safeParse(signaturePayload);
         throw new Error(
-          apiError.success ? apiError.data.error : "Layanan upload belum dapat digunakan.",
+          apiError.success
+            ? apiError.data.error
+            : "Layanan upload belum dapat digunakan.",
         );
       }
 
       const signature = signatureSchema.safeParse(signaturePayload);
-      if (!signature.success) throw new Error("Respons tanda tangan upload tidak valid.");
+      if (!signature.success)
+        throw new Error("Respons tanda tangan upload tidak valid.");
 
       const formData = new FormData();
       formData.set("file", file);
@@ -94,12 +105,15 @@ export function PaymentProofUploader({
       formData.set("timestamp", String(signature.data.timestamp));
       formData.set("signature", signature.data.signature);
       formData.set("folder", signature.data.folder);
+      formData.set("allowed_formats", signature.data.allowedFormats.join(","));
 
       const uploadResponse = await fetch(
         `https://api.cloudinary.com/v1_1/${encodeURIComponent(signature.data.cloudName)}/image/upload`,
         { method: "POST", body: formData },
       );
-      const uploadPayload: unknown = await uploadResponse.json().catch(() => null);
+      const uploadPayload: unknown = await uploadResponse
+        .json()
+        .catch(() => null);
       if (!uploadResponse.ok) {
         const cloudinaryError = cloudinaryErrorSchema.safeParse(uploadPayload);
         throw new Error(
@@ -110,7 +124,8 @@ export function PaymentProofUploader({
       }
 
       const uploadedFile = uploadSchema.safeParse(uploadPayload);
-      if (!uploadedFile.success) throw new Error("Respons bukti pembayaran tidak valid.");
+      if (!uploadedFile.success)
+        throw new Error("Respons bukti pembayaran tidak valid.");
       onChange(uploadedFile.data.secure_url);
       setPreviewUrl(uploadedFile.data.secure_url);
       if (objectUrlRef.current) {
@@ -130,6 +145,7 @@ export function PaymentProofUploader({
     } finally {
       setIsUploading(false);
       onUploadingChange(false);
+      if (inputRef.current) inputRef.current.value = "";
     }
   }
 
@@ -145,7 +161,7 @@ export function PaymentProofUploader({
   return (
     <div className="space-y-2">
       <Label htmlFor="payment-proof">Bukti pembayaran</Label>
-      <div className="border-y border-[#d9dedb] bg-[#f7f8f6] p-4">
+      <div className="border border-[#d9dedb] bg-[#f7f8f6] p-4">
         <p className="text-sm leading-6 text-[#59666c]">
           Unggah bukti transfer dalam format JPG atau PNG, maksimal 5 MB.
         </p>
@@ -175,14 +191,27 @@ export function PaymentProofUploader({
             onClick={() => inputRef.current?.click()}
           >
             {isUploading ? (
-              <LoaderCircle aria-hidden="true" size={16} className="animate-spin" />
+              <LoaderCircle
+                aria-hidden="true"
+                size={16}
+                className="animate-spin"
+              />
             ) : (
               <ImagePlus aria-hidden="true" size={16} />
             )}
-            {isUploading ? "Mengunggah..." : displayedPreview ? "Ganti bukti" : "Pilih bukti"}
+            {isUploading
+              ? "Mengunggah..."
+              : displayedPreview
+                ? "Ganti bukti"
+                : "Pilih bukti"}
           </Button>
           {displayedPreview && (
-            <Button type="button" variant="outline" disabled={isUploading} onClick={removeFile}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isUploading}
+              onClick={removeFile}
+            >
               <X aria-hidden="true" size={16} />
               Hapus bukti
             </Button>

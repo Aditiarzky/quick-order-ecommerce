@@ -66,11 +66,10 @@ export function ProductCard({
 
   function handleAdd() {
     const result = addItem(product);
-    if (result === "added") {
-      toast.success(`${product.name} ditambahkan ke keranjang.`);
-    } else if (result === "at-limit") {
+    if (result === "at-limit") {
       toast.error("Jumlah di keranjang sudah mencapai stok yang tersedia.");
-    } else {
+    }
+    if (result === "unavailable") {
       toast.error("Produk ini sedang tidak tersedia.");
     }
   }

@@ -6,6 +6,7 @@ import {
   getCloudinaryCredentials,
 } from "@/lib/cloudinary-server";
 
+const allowedPaymentProofFormats = "jpg,png";
 const maxPaymentProofSize = 5 * 1024 * 1024;
 
 export async function POST() {
@@ -28,6 +29,7 @@ export async function POST() {
     const timestamp = Math.round(Date.now() / 1000);
     const signature = cloudinary.utils.api_sign_request(
       {
+        allowed_formats: allowedPaymentProofFormats,
         folder: cloudinaryPaymentProofFolder,
         timestamp,
       },

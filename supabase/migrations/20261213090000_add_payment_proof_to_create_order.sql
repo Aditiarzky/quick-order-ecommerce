@@ -19,23 +19,7 @@ declare
   v_code text;
   v_proof_url text := nullif(pg_catalog.btrim(p_payment_proof_url), '');
 begin
-  if p_payment_method = 'transfer' then
-    if v_proof_url is null then
-      raise exception using
-        errcode = '22023',
-        message = 'Bukti pembayaran wajib diunggah untuk transfer';
-    end if;
-
-    if pg_catalog.char_length(v_proof_url) > 2048
-      or v_proof_url !~ '^https://res[.]cloudinary[.]com/[^/]+/image/upload/(?:[^/]+/)*quickorder/payment-proofs/[^/?#]+([?].*)?$'
-    then
-      raise exception using
-        errcode = '22023',
-        message = 'URL bukti pembayaran tidak valid';
-    end if;
-  else
-    v_proof_url := null;
-  end if;
+  v_proof_url := null;
 
   v_code := public.create_order(
     p_customer_name,

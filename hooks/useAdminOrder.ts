@@ -46,6 +46,50 @@ export function useAdminOrder(code: string, enabled = true) {
   });
 }
 
+export function useVerifyTransferPayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (orderId: string) => {
+      const { data, error } = await createClient().rpc("verify_transfer_payment", { p_order_id: orderId });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async (data: { order_code: string }) => {
+      await queryClient.invalidateQueries({ queryKey: ["admin"] });
+      await queryClient.invalidateQueries({ queryKey: qk.order(data.order_code) });
+    },
+  });
+}
+
+export function useStartProcessingOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (orderId: string) => {
+      const { data, error } = await createClient().rpc("start_processing_order", { p_order_id: orderId });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async (data: { order_code: string }) => {
+      await queryClient.invalidateQueries({ queryKey: ["admin"] });
+      await queryClient.invalidateQueries({ queryKey: qk.order(data.order_code) });
+    },
+  });
+}
+export function useCompleteOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (orderId: string) => {
+      const { data, error } = await createClient().rpc("complete_order", { p_order_id: orderId });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: async (data: { order_code: string }) => {
+      await queryClient.invalidateQueries({ queryKey: ["admin"] });
+      await queryClient.invalidateQueries({ queryKey: qk.order(data.order_code) });
+    },
+  });
+}
+
 export function useUpdateAdminOrder() {
   const queryClient = useQueryClient();
 

@@ -23,7 +23,62 @@ Estimasi adalah jam kerja engineering untuk seorang kontributor, bukan durasi ka
 - [ ] **QO-10 — CRUD dan status aktif produk:** implementasi tersedia di `/admin/products`, `/admin/products/new`, dan `/admin/products/[id]`; mencakup pencarian, filter kategori/status, pagination, validasi form, toggle aktif, invalidasi query, konfirmasi hapus, serta penanganan FK `23503` dengan opsi nonaktifkan. Typecheck, lint, UI detector, pemuatan daftar/edit, validasi nama, dan responsivitas mobile lulus. Belum mengubah data live untuk menguji create/update/toggle/delete.
 - [ ] **QO-11 — Upload dan penghapusan gambar Cloudinary:** implementasi signed-upload dan delete routes dengan pemeriksaan admin, batas ukuran/format di klien, preview, URL/public ID, transformasi gambar, serta cleanup best-effort untuk upload yang diganti/dihapus, formulir yang ditinggalkan, dan gambar lama setelah penyimpanan berhasil. Tanpa sesi admin, endpoint sign mengembalikan 401; pengujian browser memverifikasi penolakan format gambar. Pengguna memilih mengizinkan cleanup untuk aset lama di `my-app-folder` selain folder baru `quickorder/products`. Upload/penghapusan Cloudinary live belum diuji agar tidak membuat atau menghapus aset tanpa izin.
 - [x] **QO-12 — State UX dan responsivitas:** memastikan state loading/error/retry/kosong pada halaman data; menambahkan retry pada kegagalan memuat produk edit, menyamakan fallback gambar produk admin, badge status di detail pesanan, dan target sentuh navigasi yang lebih nyaman. Format Rupiah/tanggal Jakarta, badge, toast dan fallback yang sudah tersedia dipertahankan. Typecheck, lint, UI detector, serta browser smoke test pada lebar 360 px dan desktop untuk storefront, pesanan, dan admin lulus tanpa horizontal overflow.
-- QO-13–QO-14 belum dikerjakan; estimasi implementasi tersisa **6,5 jam-orang** (di luar acceptance QO-08–QO-11).
+- [ ] **QO-13 — Uji integrasi, keamanan, dan acceptance:** audit read-only Supabase live, smoke test route publik/admin, validasi proteksi Cloudinary dan secret bundle, lint, production build, dependency audit, serta pemeriksaan migration/RLS selesai. Acceptance mutasi live yang mengubah stok/order, sesi admin browser, upload/delete Cloudinary live, dan Realtime lintas tab masih memiliki gap karena tidak tersedia environment terisolasi/sesi admin yang dapat dipakai tanpa memengaruhi data toko; gap tersebut dicatat pada bagian QO-13 di bawah.
+- [ ] **QO-14 — Konfigurasi dan verifikasi deployment Vercel:** belum dikerjakan; deployment target dan env Vercel masih perlu diverifikasi.
+
+### Bukti dan gap QO-13
+
+**Lulus:**
+
+- Supabase anon dapat membaca produk aktif, tetapi tidak dapat membaca produk nonaktif, `orders`, atau `order_items` melalui REST; query tabel order mengembalikan array kosong.
+- Lookup kode order guest yang tidak valid mengembalikan `null`; lookup batch kode tidak dikenal mengembalikan array kosong; input batch lebih dari 50 kode ditolak HTTP 400.
+- RPC dashboard menolak anon dengan HTTP 401.
+- Route `/admin` mengarahkan guest ke `/login` dengan HTTP 307.
+- Route `/api/cloudinary/sign` dan `/api/cloudinary/delete` menolak guest dengan HTTP 401.
+- Route `/api/cloudinary/sign-payment-proof` hanya mengembalikan kebijakan JPG/PNG dan maksimum 5 MB; parameter `allowed_formats=jpg,png` kini ikut ditandatangani dan dikirim saat upload.
+- Tidak ada `CLOUDINARY_API_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, atau `service_role` pada source client-capable maupun `.next/static`; `.env.local` tidak terlacak Git dan source map client tidak ditemukan.
+- Migration memuat RLS untuk tabel exposed, grant/revoke RPC, FK produk yang mencegah penghapusan produk yang dirujuk order, dan trigger restock saat pembatalan.
+- `npm run lint` lulus tanpa error, `npm run build` lulus, dan `npm audit --omit=dev` menemukan 0 vulnerability produksi.
+- Route publik `/`, `/checkout`, dan `/my-orders` merespons HTTP 200.
+
+**Gap yang belum dapat dibuktikan secara live:**
+
+- Checkout dua produk, authoritative price, stok cukup/tidak cukup, dan rollback atomik membutuhkan mutasi database; sebelumnya pernah diuji pada QO-04, tetapi belum diulang sebagai suite QO-13 pada environment terisolasi.
+- Status/payment update, COD pending → processing → paid, transfer verification, restock aktual, toggle produk, FK delete, dan invalidasi cache belum diuji dengan perubahan data live pada sesi ini.
+- Login admin/non-admin dan drawer admin tidak dapat diuji penuh melalui browser automation karena koneksi CDP browser shared timeout; redirect guest sudah diuji via HTTP.
+- Upload/delete aset Cloudinary live tidak dijalankan agar tidak membuat atau menghapus aset produksi.
+- Realtime lintas tab dengan INSERT baru dan target kurang dari 3 detik belum dibuktikan pada sesi ini.
+- Validasi payload guest terhadap order historis tidak dapat dijalankan karena kode acceptance order `QO-YZCX2A` sudah tidak tersedia; struktur RPC/migration tetap hanya memilih field yang diizinkan.
+
+QO-14 telah disiapkan secara repository-level melalui checklist deployment dan dokumentasi environment di README. Verifikasi deployment Vercel belum dapat dilakukan: Vercel CLI tidak tersedia, tidak ada project/deployment URL atau token Vercel pada environment ini, dan deployment live memerlukan akses serta keputusan pemilik project. Preview/Production harus diverifikasi oleh pemilik setelah project dihubungkan ke Vercel.
+
+### QO-14 — Status implementasi dan blocker deployment
+
+**Selesai di repository:**
+
+- `.env.example` mendokumentasikan seluruh variabel publik Supabase, pembayaran, dan Cloudinary, serta membedakan `CLOUDINARY_API_SECRET` sebagai secret server-only.
+- Tidak ada `vercel.json` yang diperlukan; Next.js dapat dideploy memakai konfigurasi standar Vercel.
+- `next.config.ts` sudah mengizinkan asset Cloudinary melalui `remotePatterns`.
+- Production build berhasil dengan `npm run build`.
+- Secret scan terhadap `.next/static` tidak menemukan `CLOUDINARY_API_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, atau `service_role`; `.env.local` tidak terlacak Git.
+- Checklist environment, migration, admin membership, Realtime, route smoke test, dan urutan Preview → Production ditambahkan ke README.
+
+**Belum terverifikasi / blocker:**
+
+- Belum ada akses Vercel CLI, token, project ID, atau deployment URL.
+- Belum dapat memastikan env Preview/Production sudah diisi pada dashboard Vercel.
+- Belum dapat memverifikasi domain deployment, login admin, signed upload, Realtime lintas tab, dan mutasi order pada environment Preview/Production.
+
+Perintah minimum setelah akses Vercel tersedia:
+
+```bash
+vercel link
+vercel env pull .env.vercel-preview
+vercel deploy
+vercel deploy --prod
+```
+
+Jangan menjalankan perintah tersebut dengan secret yang ditempel di shell history; gunakan Vercel Environment Variables atau secret manager.
 
 ## Backlog sprint
 

@@ -16,7 +16,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <MyOrdersProvider>
         <CartProvider>{children}</CartProvider>
       </MyOrdersProvider>
-      <Toaster richColors />
+      <Toaster />
       {process.env.NODE_ENV === "development" && <ReactQueryDevtools />}
     </QueryClientProvider>
   );

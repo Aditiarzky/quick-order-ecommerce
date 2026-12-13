@@ -126,7 +126,7 @@ function CartSummaryBody({
   const { items, totalItems, totalPrice, isHydrated } = useCart();
 
   return (
-    <Card className="flex max-h-[calc(100dvh-7rem)] w-full flex-col overflow-hidden py-4 px-6">
+    <Card className="flex w-full flex-col overflow-x-hidden py-4 px-6">
       <div className={compact ? "shrink-0 pr-10" : "shrink-0"}>
         <CardHeader className="flex flex-col md:flex-row w-full gap-1 px-0 pb-0">
           <CardTitle
@@ -166,16 +166,10 @@ function CartSummaryBody({
           <p className="mt-1 text-xs leading-5 text-[#59666c]">
             Tambahkan produk dari katalog untuk mulai menyusun pesanan.
           </p>
-          <a
-            href="#produk"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#175c9c] underline underline-offset-4 hover:text-[#104a7d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#175c9c]"
-          >
-            Lihat katalog <ArrowRight aria-hidden="true" size={15} />
-          </a>
         </div>
       ) : (
         <>
-          <ScrollArea className="mt-2 h-[min(50dvh,24rem)] w-full pr-3 lg:h-[min(50dvh,24rem)]">
+          <ScrollArea className="mt-2 h-[min(50dvh,16rem)] w-full pr-3 lg:h-[min(50dvh,24rem)]">
             <ul className="divide-y-0">
               {items.map((item) => (
                 <CartSummaryItem key={item.productId} item={item} />
@@ -228,17 +222,27 @@ export function CartSummary() {
             render={
               <Button
                 type="button"
+                size="icon"
                 aria-label={`Buka ringkasan pesanan, ${totalItems} item`}
-                className="fixed right-4 bottom-4 z-40 h-14 min-w-14 rounded-full bg-[#175c9c] px-4 text-white shadow-lg shadow-[#1d252b]/20 transition-transform hover:bg-[#104a7d] active:scale-95"
+                className="fixed right-4 bottom-5 z-40 size-14 overflow-visible rounded-full border border-white/15 bg-[#175c9c] text-white shadow-lg shadow-[#1d252b]/25 transition hover:bg-[#104a7d] active:scale-95 [&_svg]:size-6"
               />
             }
           >
-            <ShoppingBag aria-hidden="true" size={20} />
-            <span className="sr-only">Ringkasan pesanan</span>
-            <span className="min-w-6 border border-white/70 px-1 text-center text-xs font-bold tabular-nums">
-              {totalItems}
-            </span>
+            <ShoppingBag
+              aria-hidden="true"
+              className="size-6"
+              strokeWidth={2}
+            />
+            {totalItems > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#1d252b] px-1.5 text-[0.7rem] font-bold tabular-nums text-white ring-2 ring-[#fafaf8]"
+              >
+                {totalItems > 99 ? "99+" : totalItems}
+              </span>
+            )}
           </SheetTrigger>
+
           <SheetContent
             side="bottom"
             showCloseButton

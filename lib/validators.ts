@@ -6,7 +6,7 @@ export const checkoutSchema = z.object({
     .string()
     .trim()
     .regex(/^(\+62|62|0)8[0-9]{8,12}$/, "Nomor telepon tidak valid"),
-  customer_address: z.string().trim().optional(),
+  customer_address: z.string().trim().min(1, "Alamat wajib diisi"),
   note: z.string().trim().max(300).optional(),
   payment_method: z.enum(["cod", "transfer"]),
 });
@@ -55,7 +55,8 @@ export const guestOrderDetailSchema = z.object({
   customer_name: z.string().min(1),
   status: z.enum(["pending", "processing", "completed", "cancelled"]),
   payment_method: z.enum(["cod", "transfer"]),
-  payment_status: z.enum(["unpaid", "paid"]),
+  payment_proof_url: z.string().url().nullable(),
+  payment_status: z.enum(["pending", "unpaid", "paid"]),
   total_amount: z.number().finite().nonnegative(),
   created_at: z.string().min(1),
   items: z.array(
@@ -72,7 +73,7 @@ export const guestOrderSummarySchema = z.object({
   order_code: orderCodeSchema,
   status: z.enum(["pending", "processing", "completed", "cancelled"]),
   payment_method: z.enum(["cod", "transfer"]),
-  payment_status: z.enum(["unpaid", "paid"]),
+  payment_status: z.enum(["pending", "unpaid", "paid"]),
   total_amount: z.number().finite().nonnegative(),
   created_at: z.string().refine((value) => !Number.isNaN(Date.parse(value))),
   item_count: z.number().int().nonnegative(),
@@ -89,7 +90,7 @@ export const adminOrderSchema = z.object({
   customer_phone: z.string().min(1),
   payment_method: z.enum(["cod", "transfer"]),
   payment_proof_url: z.string().url().nullable(),
-  payment_status: z.enum(["unpaid", "paid"]),
+  payment_status: z.enum(["pending", "unpaid", "paid"]),
   status: z.enum(["pending", "processing", "completed", "cancelled"]),
   total_amount: z.number().finite().nonnegative(),
   created_at: z.string().refine((value) => !Number.isNaN(Date.parse(value))),

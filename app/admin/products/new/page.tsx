@@ -1,5 +1,5 @@
-import { AdminProductForm } from "@/features/admin/AdminProductForm";
+import { redirect } from "next/navigation";
 
 export default function NewAdminProductPage() {
-  return <AdminProductForm />;
+  redirect("/admin/products");
 }
