@@ -31,6 +31,7 @@ import {
   orderCodeSchema,
   type CheckoutValues,
 } from "@/lib/validators";
+import { startNavigationProgress } from "@/components/shared/NavigationProgress";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -156,6 +157,7 @@ export function CheckoutPage() {
         );
       }
 
+      startNavigationProgress();
       router.replace(`/order/${encodeURIComponent(orderCode)}`);
     } catch (error) {
       console.error("Unable to complete QuickOrder checkout.", error);

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { startNavigationProgress } from "@/components/shared/NavigationProgress";
 
 export function AdminLogoutButton() {
   const router = useRouter();
@@ -25,6 +26,7 @@ export function AdminLogoutButton() {
         return;
       }
 
+      startNavigationProgress();
       router.replace("/login");
       router.refresh();
     } catch (error) {

@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import NProgress from "nprogress";
+import "nprogress/nprogress.css";
 
 const START_EVENT = "navigation-progress:start";
 const MAX_DURATION_MS = 8_000;
 
-/**
- * Panggil sebelum router.push()/router.replace() untuk navigasi programatik.
- */
 export function startNavigationProgress() {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event(START_EVENT));
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(START_EVENT));
+  }
 }
 
 function isInternalNavigation(event: MouseEvent, anchor: HTMLAnchorElement) {
@@ -37,39 +37,28 @@ function isInternalNavigation(event: MouseEvent, anchor: HTMLAnchorElement) {
 export function NavigationProgress() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentLocation = `${pathname}?${searchParams.toString()}`;
-
-  const currentLocationRef = useRef(currentLocation);
-  currentLocationRef.current = currentLocation;
-
-  // Lokasi saat navigasi dimulai. null = tidak sedang navigasi.
-  const [startLocation, setStartLocation] = useState<string | null>(null);
-
-  // Masih di lokasi awal = masih loading. Berubah (termasuk redirect) = selesai.
-  const isNavigating =
-    startLocation !== null && startLocation === currentLocation;
+  const search = searchParams.toString();
+  const currentLocation = `${pathname}?${search}`;
+  const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (startLocation !== null && startLocation !== currentLocation) {
-      setStartLocation(null);
+    NProgress.configure({ showSpinner: false, speed: 400 });
+
+    function finish() {
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      NProgress.done();
     }
-  }, [currentLocation, startLocation]);
 
-  // Safety net: navigasi batal, atau redirect kembali ke lokasi yang sama.
-  useEffect(() => {
-    if (startLocation === null) return;
-
-    const timeoutId = window.setTimeout(
-      () => setStartLocation(null),
-      MAX_DURATION_MS,
-    );
-
-    return () => window.clearTimeout(timeoutId);
-  }, [startLocation]);
-
-  useEffect(() => {
     function start() {
-      setStartLocation((prev) => prev ?? currentLocationRef.current);
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+      }
+
+      NProgress.start();
+      timeoutRef.current = window.setTimeout(finish, MAX_DURATION_MS);
     }
 
     function handleClick(event: MouseEvent) {
@@ -78,36 +67,39 @@ export function NavigationProgress() {
 
       const anchor = target.closest("a");
       if (
-        !(anchor instanceof HTMLAnchorElement) ||
-        !isInternalNavigation(event, anchor)
+        anchor instanceof HTMLAnchorElement &&
+        isInternalNavigation(event, anchor)
       ) {
-        return;
+        start();
       }
+    }
 
-      start();
+    function handlePopState() {
+      const browserLocation = `${window.location.pathname}?${window.location.search}`;
+      if (browserLocation !== currentLocation) {
+        start();
+      }
     }
 
     document.addEventListener("click", handleClick, true);
-    window.addEventListener("popstate", start);
+    window.addEventListener("popstate", handlePopState);
     window.addEventListener(START_EVENT, start);
 
     return () => {
       document.removeEventListener("click", handleClick, true);
-      window.removeEventListener("popstate", start);
+      window.removeEventListener("popstate", handlePopState);
       window.removeEventListener(START_EVENT, start);
+      finish();
     };
-  }, []);
+  }, [currentLocation]);
 
-  if (!isNavigating) return null;
+  useEffect(() => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    NProgress.done();
+  }, [pathname, search]);
 
-  return (
-    <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] overflow-hidden bg-[#175c9c]/15"
-      role="status"
-      aria-label="Memuat halaman"
-      aria-live="polite"
-    >
-      <div className="h-full w-2/5 bg-[#175c9c] motion-safe:animate-[navigation-progress_1.2s_ease-in-out_infinite]" />
-    </div>
-  );
+  return null;
 }

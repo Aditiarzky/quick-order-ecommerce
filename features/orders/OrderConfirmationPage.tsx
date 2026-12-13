@@ -19,6 +19,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatCurrency } from "@/lib/format";
 import { qk } from "@/lib/queryKeys";
 import { guestOrderDetailSchema, orderCodeSchema } from "@/lib/validators";
+import { startNavigationProgress } from "@/components/shared/NavigationProgress";
 import type {
   GuestOrderDetail,
   OrderStatus,
@@ -131,6 +132,7 @@ export function OrderConfirmationPage({ code }: { code: string }) {
       return;
     }
 
+    startNavigationProgress();
     router.push("/my-orders");
   }
 

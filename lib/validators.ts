@@ -11,13 +11,36 @@ export const checkoutSchema = z.object({
   payment_method: z.enum(["cod", "transfer"]),
 });
 
+const priceInputSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== "string") {
+      return value;
+    }
+
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) {
+      return Number(trimmed);
+    }
+
+    if (/^\d+(?:,\d{1,2})?$/.test(trimmed)) {
+      return Number(trimmed.replace(",", "."));
+    }
+
+    if (/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(trimmed)) {
+      return Number(trimmed.replace(/\./g, "").replace(",", "."));
+    }
+
+    return Number.NaN;
+  },
+  z.number()
+    .finite("Harga harus berupa angka yang valid")
+    .min(0, "Harga tidak boleh negatif"),
+);
+
 export const productSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter"),
   description: z.string().trim().max(500).optional(),
-  price: z.coerce
-    .number()
-    .finite("Harga harus berupa angka yang valid")
-    .min(0, "Harga tidak boleh negatif"),
+  price: priceInputSchema,
   stock: z.coerce
     .number()
     .finite("Stok harus berupa angka yang valid")

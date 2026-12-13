@@ -23,6 +23,7 @@ import { useMyOrders } from "@/features/orders/MyOrdersContext";
 import { createClient } from "@/lib/supabase/client";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { qk } from "@/lib/queryKeys";
+import { startNavigationProgress } from "@/components/shared/NavigationProgress";
 import {
   guestOrderSummariesSchema,
   guestOrderDetailSchema,
@@ -246,6 +247,7 @@ export function MyOrdersPage() {
         );
       }
 
+      startNavigationProgress();
       router.push(`/order/${encodeURIComponent(result.data.order_code)}`);
     } catch (error) {
       console.error("QuickOrder order lookup failed.", error);

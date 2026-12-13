@@ -30,6 +30,7 @@ import {
 } from "@/lib/cloudinary";
 import { productSchema } from "@/lib/validators";
 import type { AdminProductValues } from "@/hooks/useAdminProducts";
+import { startNavigationProgress } from "@/components/shared/NavigationProgress";
 import { toast } from "sonner";
 
 const initialValues: AdminProductValues = {
@@ -42,6 +43,10 @@ const initialValues: AdminProductValues = {
   image_public_id: null,
   is_active: true,
 };
+
+const priceInputFormatter = new Intl.NumberFormat("id-ID", {
+  maximumFractionDigits: 2,
+});
 
 type ProductFormInput = z.input<typeof productSchema>;
 
@@ -70,7 +75,10 @@ export function AdminProductForm({
     formState: { errors, isDirty },
   } = useForm<ProductFormInput, unknown, AdminProductValues>({
     resolver: zodResolver(productSchema),
-    defaultValues: initialValues,
+    defaultValues: {
+      ...initialValues,
+      price: String(initialValues.price),
+    },
   });
 
   const stagedImagePublicIdRef = useRef<string | null>(null);
@@ -103,7 +111,7 @@ export function AdminProductForm({
     reset({
       name: currentRecord.name,
       description: currentRecord.description ?? "",
-      price: currentRecord.price,
+      price: priceInputFormatter.format(currentRecord.price),
       stock: currentRecord.stock,
       category: currentRecord.category ?? "",
       image_url: currentRecord.image_url,
@@ -163,6 +171,7 @@ export function AdminProductForm({
       if (onClose) {
         onClose();
       } else {
+        startNavigationProgress();
         router.push("/admin/products");
         router.refresh();
       }
@@ -465,10 +474,9 @@ export function AdminProductForm({
               </Label>
               <Input
                 id="product-price"
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min="0"
-                step="0.01"
+                placeholder="Contoh: 1.200.000"
                 aria-invalid={Boolean(errors.price)}
                 aria-describedby={
                   errors.price ? "product-price-error" : undefined
@@ -651,6 +659,7 @@ export function AdminProductForm({
               if (onClose) {
                 onClose();
               } else {
+                startNavigationProgress();
                 router.push("/admin/products");
               }
             }}

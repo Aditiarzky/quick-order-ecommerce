@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { adminLoginSchema, type AdminLoginValues } from "@/lib/validators";
+import { startNavigationProgress } from "@/components/shared/NavigationProgress";
 
 export function AdminLoginForm({
   initialMessage,
@@ -54,6 +55,7 @@ export function AdminLoginForm({
         return;
       }
 
+      startNavigationProgress();
       router.replace("/admin");
       router.refresh();
     } catch (error) {
