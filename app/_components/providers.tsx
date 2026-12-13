@@ -6,6 +6,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/features/cart/CartContext";
 import { MyOrdersProvider } from "@/features/orders/MyOrdersContext";
+import { NavigationProgress } from "@/components/shared/NavigationProgress";
 import { createQueryClient } from "@/lib/queryClient";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -13,6 +14,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <NavigationProgress />
       <MyOrdersProvider>
         <CartProvider>{children}</CartProvider>
       </MyOrdersProvider>
